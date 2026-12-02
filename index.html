@@ -6397,33 +6397,61 @@ function switchBillSearchTab(tab){
   else renderBillSearch();
 }
 
+// Meat window is "live" only while open and inside its time range
+function _meatWindowLive(){
+  const now=Date.now();
+  return !!(mtState.open&&mtState.enabled!==false&&(!mtState.closesAt||now<mtState.closesAt)&&(!mtState.opensAt||now>=mtState.opensAt));
+}
+function _isMeatProduct(p){
+  if(!p)return false;
+  const cat=(allCategories||[]).find(c=>c.name===p.category);
+  return !!(cat&&cat.section==='meat');
+}
+// Billing needs both windows' state, which is otherwise only loaded on their own pages
+async function _loadBillPreorderStates(){
+  try{
+    const{db,doc,getDoc}=window._fb;
+    const [pr,mt]=await Promise.all([getDoc(doc(db,'settings','preorder')),getDoc(doc(db,'settings','meat'))]);
+    if(pr.exists()){const d=pr.data();poState={...poState,open:!!d.open,closesAt:Number(d.closesAt)||0,windowId:d.windowId||'',products:Array.isArray(d.products)?d.products:[],categories:Array.isArray(d.categories)?d.categories:[],mode:d.mode||'products'};}
+    if(mt.exists()){const d=mt.data();mtState={enabled:d.enabled!==false,open:!!d.open,opensAt:Number(d.opensAt)||0,closesAt:Number(d.closesAt)||0,windowId:d.windowId||''};}
+  }catch(e){console.warn('_loadBillPreorderStates',e);}
+  if(billSearchTab==='preorder')renderBillPreorderSearch();
+}
+
 function renderBillPreorderSearch(){
   const el=document.getElementById('bill-preorder-results');
   if(!el)return;
-  if(!poState.open){
-    el.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:#9ca3af;"><span style="font-size:20px;display:block;margin-bottom:6px;">&#9632;</span>No pre-order window is open right now.<br><span style="font-size:12px;">Open a pre-order window from the Pre-order page first.</span></div>';
+  const poLive=!!poState.open;
+  const meatLive=_meatWindowLive();
+  if(!poLive&&!meatLive){
+    el.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:#9ca3af;"><span style="font-size:20px;display:block;margin-bottom:6px;">&#9632;</span>No pre-order window is open right now.<br><span style="font-size:12px;">Open a pre-order window from the Pre-order or Meat page first.</span></div>';
     return;
   }
   let poProd=[];
-  if(poState.mode==='categories'){
-    const selCatNames=new Set((allCategories||[]).filter(c=>poState.categories.includes(c.id)).map(c=>c.name));
-    poProd=(allProducts||[]).filter(p=>!p.hidden&&selCatNames.has(p.category));
-  } else {
-    poProd=(allProducts||[]).filter(p=>!p.hidden&&poState.products.includes(p.id));
+  if(poLive){
+    if(poState.mode==='categories'){
+      const selCatNames=new Set((allCategories||[]).filter(c=>poState.categories.includes(c.id)).map(c=>c.name));
+      poProd=(allProducts||[]).filter(p=>!p.hidden&&selCatNames.has(p.category));
+    } else {
+      poProd=(allProducts||[]).filter(p=>!p.hidden&&poState.products.includes(p.id));
+    }
   }
-  if(!poProd.length){
-    el.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:#9ca3af;">No products in this pre-order window.</div>';
+  const meatProd=meatLive?(allProducts||[]).filter(p=>!p.hidden&&_isMeatProduct(p)):[];
+  const seen=new Set(meatProd.map(p=>p.id));
+  const all=[...poProd.filter(p=>!seen.has(p.id)).map(p=>({p,meat:false})),...meatProd.map(p=>({p,meat:true}))];
+  if(!all.length){
+    el.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:#9ca3af;">No products in the open pre-order window.</div>';
     return;
   }
-  el.innerHTML=poProd.map(p=>`
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:#eff6ff;border-radius:8px;border:1.5px solid #93c5fd;">
-      ${p.imageUrl?`<img src="${p.imageUrl}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;">`:'<div style="width:36px;height:36px;background:#dbeafe;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;">&#9632;</div>'}
+  el.innerHTML=all.map(({p,meat})=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:${meat?'#f0fdf4':'#eff6ff'};border-radius:8px;border:1.5px solid ${meat?'#86efac':'#93c5fd'};">
+      ${p.imageUrl?`<img src="${p.imageUrl}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;">`:`<div style="width:36px;height:36px;background:${meat?'#dcfce7':'#dbeafe'};border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;">&#9632;</div>`}
       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:700;color:#1e40af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name||'—'}</div>
-        <div style="font-size:11px;color:#3b82f6;">${p.category||''} · Pre-order (no stock limit)</div>
+        <div style="font-size:12px;font-weight:700;color:${meat?'#166534':'#1e40af'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name||'—'}</div>
+        <div style="font-size:11px;color:${meat?'#16a34a':'#3b82f6'};">${p.category||''} · ${meat?'Meat pre-order':'Pre-order'} (no stock limit)</div>
       </div>
-      <div style="font-size:13px;font-weight:800;color:#1d4ed8;flex-shrink:0;">₹${p.price||0}</div>
-      <button onclick="addToBillCartPreorder('${p.id}')" class="btn" style="padding:5px 12px;background:#1d4ed8;color:white;border:none;border-radius:7px;font-size:12px;font-weight:700;flex-shrink:0;">+ Add</button>
+      <div style="font-size:13px;font-weight:800;color:${meat?'#15803d':'#1d4ed8'};flex-shrink:0;">₹${p.price||0}</div>
+      <button onclick="addToBillCartPreorder('${p.id}')" class="btn" style="padding:5px 12px;background:${meat?'#15803d':'#1d4ed8'};color:white;border:none;border-radius:7px;font-size:12px;font-weight:700;flex-shrink:0;">+ Add</button>
     </div>`).join('');
 }
 
@@ -6454,6 +6482,7 @@ function initBillingPage(){
   _showBillCopyBtn(false);
   renderBillSearch();
   renderBillCart();
+  _loadBillPreorderStates();
 }
 
 function renderBillSearch(){
@@ -6489,11 +6518,12 @@ function addToBillCart(productId){
 function addToBillCartPreorder(productId){
   const p=allProducts.find(x=>x.id===productId);
   if(!p)return;
+  const isMeat=_meatWindowLive()&&_isMeatProduct(p);
   const existing=billCart.find(x=>x.id===productId&&x.preorder);
   if(existing){existing.qty++;}
-  else{billCart.push({id:productId,name:p.name,price:p.price||0,qty:1,isProduct:true,preorder:true,...(p.unit?{unit:p.unit}:{})});}
+  else{billCart.push({id:productId,name:p.name,price:p.price||0,qty:1,isProduct:true,preorder:true,...(isMeat?{meat:true}:{}),...(p.unit?{unit:p.unit}:{})});}
   renderBillCart();
-  showToast(p.name+' added as pre-order');
+  showToast(p.name+(isMeat?' added as meat pre-order':' added as pre-order'));
 }
 
 function addManualBillItem(){
@@ -6569,7 +6599,7 @@ function renderBillCart(){
   cartEl.innerHTML=billCart.map(item=>`
     <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;background:${item.preorder?'#eff6ff':'#f9fafb'};border-radius:8px;${item.preorder?'border:1px solid #bfdbfe;':''}">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:700;color:${item.preorder?'#1e40af':'#111827'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}${item.preorder?' <span style="font-size:10px;font-weight:800;background:#1d4ed8;color:white;padding:1px 6px;border-radius:999px;vertical-align:middle;">PRE-ORDER</span>':''}</div>
+        <div style="font-size:12px;font-weight:700;color:${item.preorder?'#1e40af':'#111827'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}${item.preorder?' <span style="font-size:10px;font-weight:800;background:#1d4ed8;color:white;padding:1px 6px;border-radius:999px;vertical-align:middle;">'+(item.meat?'MEAT ':'')+'PRE-ORDER</span>':''}</div>
         <div style="font-size:11px;color:#6b7280;">₹${item.price} × ${item.qty} = <b>₹${(item.price*item.qty).toFixed(2)}</b></div>
       </div>
       <div style="display:flex;align-items:center;gap:4px;">
@@ -6647,10 +6677,11 @@ async function commitBill(orderId){
   const payStatus=inv?(g('inv-pay-status')||'Paid'):'Paid';
   const paid=payStatus==='Paid'&&payMode!=='Credit';
   const stockItems=billCart.filter(i=>i.isProduct&&!i.preorder);
-  const hasPreorder=billCart.some(i=>i.preorder);
+  const hasPreorder=billCart.some(i=>i.preorder&&!i.meat);
+  const hasMeat=billCart.some(i=>i.meat);
   const items=billCart.map(i=>{
     const p=i.isProduct?allProducts.find(x=>x.id===i.id):null;
-    return{id:i.isProduct?i.id:'',name:i.name,price:Number(i.price)||0,qty:Number(i.qty)||0,category:p?.category||'Other',imageUrl:p?.imageUrl||'',isProduct:!!i.isProduct,...(i.preorder?{preorder:true}:{}),...(i.unit?{unit:i.unit}:{})};
+    return{id:i.isProduct?i.id:'',name:i.name,price:Number(i.price)||0,qty:Number(i.qty)||0,category:p?.category||'Other',imageUrl:p?.imageUrl||'',isProduct:!!i.isProduct,...(i.preorder?{preorder:true}:{}),...(i.meat?{meat:true}:{}),...(i.unit?{unit:i.unit}:{})};
   });
   const firstP=stockItems.length?allProducts.find(x=>x.id===stockItems[0].id):null;
   const hostelId=scopedHostel?scopedHostel.hostelId:(firstP?.hostelId||'');
@@ -6673,6 +6704,7 @@ async function commitBill(orderId){
     invoiceNo:inv?orderId:'',invoiceDate:inv?g('inv-date'):'',dueDate:inv?g('inv-due'):'',
     hostelId,hostelName,
     ...(hasPreorder?{preorder:true,preorderWindowId:poState.windowId||''}:{}),
+    ...(hasMeat?{meatPreorder:true,meatWindowId:mtState.windowId||''}:{}),
     createdAt:serverTimestamp(),createdBy:auth?.currentUser?.email||''
   };
   try{
@@ -7278,7 +7310,7 @@ function renderPreorderAdmin(){
   const wid=sel.value;
   const rows=pre.filter(o=>o.preorderWindowId===wid&&o.status!=='Cancelled');
   const agg={};
-  rows.forEach(o=>(o.items||[]).filter(i=>i.preorder).forEach(i=>{const k=(i.name||'');const pr=allProducts.find(x=>x.id===i.id);const isWB=!!(pr?.weightBased);const a=(agg[k]=agg[k]||{name:i.name,unit:isWB?'kg':'',weightBased:isWB,qty:0,orders:0,rev:0,cost:0,nocost:false,category:'',productId:'',costPrice:0});const orderedQty=Number(i.qty)||0;let addQty=orderedQty;if(isWB){const grams=woptToGrams(i.unit||'');const kgPerUnit=grams>=1000?(grams/1000):1;addQty=orderedQty*kgPerUnit;}a.qty+=addQty;a.orders++;a.rev+=(Number(i.price)||0)*orderedQty;a.cost+=(pr?.costPrice||0)*orderedQty;if(!pr?.costPrice)a.nocost=true;if(pr?.category&&!a.category)a.category=pr.category;if(pr?.id&&!a.productId)a.productId=pr.id;if(pr?.costPrice&&!a.costPrice)a.costPrice=pr.costPrice;}));
+  rows.forEach(o=>(o.items||[]).filter(i=>i.preorder&&!i.meat).forEach(i=>{const k=(i.name||'');const pr=allProducts.find(x=>x.id===i.id);const isWB=!!(pr?.weightBased);const a=(agg[k]=agg[k]||{name:i.name,unit:isWB?'kg':'',weightBased:isWB,qty:0,orders:0,rev:0,cost:0,nocost:false,category:'',productId:'',costPrice:0});const orderedQty=Number(i.qty)||0;let addQty=orderedQty;if(isWB){const grams=woptToGrams(i.unit||'');const kgPerUnit=grams>=1000?(grams/1000):1;addQty=orderedQty*kgPerUnit;}a.qty+=addQty;a.orders++;a.rev+=(Number(i.price)||0)*orderedQty;a.cost+=(pr?.costPrice||0)*orderedQty;if(!pr?.costPrice)a.nocost=true;if(pr?.category&&!a.category)a.category=pr.category;if(pr?.id&&!a.productId)a.productId=pr.id;if(pr?.costPrice&&!a.costPrice)a.costPrice=pr.costPrice;}));
   const T=list0=>list0.reduce((t,r)=>({rev:t.rev+r.rev,cost:t.cost+r.cost,nocost:t.nocost||r.nocost}),{rev:0,cost:0,nocost:false});
   const list=Object.values(agg).sort((a,b)=>a.name.localeCompare(b.name));
   window._poList=list;window._poWid=wid;
@@ -7303,7 +7335,7 @@ function renderPreorderAdmin(){
     poListHtml='<div style="padding:24px;text-align:center;color:#9ca3af;font-size:13px;">No pre-orders in this window yet</div>';
   }
   document.getElementById('po-list').innerHTML=poListHtml;
-  document.getElementById('po-orders').innerHTML=rows.length?rows.map(o=>`<div style="padding:8px 0;border-top:1px solid #f3f4f6;font-size:12px;"><b>${_poEsc(o.name)}</b> · ${_poEsc(o.phone)} · ${_poEsc(o.status)}<br><span style="color:#6b7280;">${(o.items||[]).filter(i=>i.preorder).map(i=>_poEsc(i.name)+' × '+i.qty).join(', ')}</span></div>`).join(''):'';
+  document.getElementById('po-orders').innerHTML=rows.length?rows.map(o=>`<div style="padding:8px 0;border-top:1px solid #f3f4f6;font-size:12px;"><b>${_poEsc(o.name)}</b> · ${_poEsc(o.phone)} · ${_poEsc(o.status)}<br><span style="color:#6b7280;">${(o.items||[]).filter(i=>i.preorder&&!i.meat).map(i=>_poEsc(i.name)+' × '+i.qty).join(', ')}</span></div>`).join(''):'';
 }
 
 // ───────── MEAT SECTION (separate pre-order + store tabs) ─────────
@@ -7441,7 +7473,7 @@ async function poAutoRecordPurchases(wid){
   if(!pre.length){showToast('No pre-orders found for this window – nothing to record');return;}
 
   const agg={};
-  pre.forEach(o=>(o.items||[]).filter(i=>i.preorder).forEach(i=>{
+  pre.forEach(o=>(o.items||[]).filter(i=>i.preorder&&!i.meat).forEach(i=>{
     const k=(i.id||'')+'|'+(i.name||'');
     if(!agg[k])agg[k]={productId:i.id||'',name:i.name||'',unit:i.unit||'',qty:0};
     agg[k].qty+=Number(i.qty)||0;
@@ -8334,6 +8366,7 @@ async function saveEditPosOrder() {
     category: i.category || 'Other',
     imageUrl: i.imageUrl || '',
     ...(i.preorder ? { preorder: true } : {}),
+    ...(i.meat ? { meat: true } : {}),
     ...(i.unit ? { unit: i.unit } : {})
   }));
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
@@ -8343,10 +8376,16 @@ async function saveEditPosOrder() {
   const gstAmount = (subtotal - discountAmt) * gstPct / 100;
   const total = subtotal - discountAmt + gstAmount;
   // If any preorder items now exist, mark the order and stamp the window ID
-  const hasPreorder = items.some(i => i.preorder);
-  const preorderFields = hasPreorder
-    ? { preorder: true, preorderWindowId: poState.windowId || o.preorderWindowId || '' }
-    : { preorder: false, preorderWindowId: '' };
+  const hasPreorder = items.some(i => i.preorder && !i.meat);
+  const hasMeat = items.some(i => i.meat);
+  const preorderFields = {
+    ...(hasPreorder
+      ? { preorder: true, preorderWindowId: poState.windowId || o.preorderWindowId || '' }
+      : { preorder: false, preorderWindowId: '' }),
+    ...(hasMeat
+      ? { meatPreorder: true, meatWindowId: o.meatWindowId || mtState.windowId || '' }
+      : { meatPreorder: false, meatWindowId: '' })
+  };
   try {
     await updateDoc(doc(db, 'orders', _epo.fid), {
       name: custName,
