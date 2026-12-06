@@ -532,6 +532,34 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   .page-content > div[style*="justify-content:space-between"] button,
   .page-content > div[style*="justify-content:space-between"] > div[style*="display:flex"] > button{flex:1 1 100% !important;}
 }
+
+/* ===== EDIT FORMS / MODALS MOBILE FIT (v10) ===== */
+@media(max-width:768px){
+  /* sheet tracks the real visible area (iOS keeps layout viewport behind the keyboard) */
+  .modal-bd{top:var(--vv-top,0px) !important;bottom:auto !important;height:var(--vv-h,100%) !important;}
+  .modal-box{padding-bottom:0 !important;scroll-padding-bottom:90px;}
+  .modal-box::after{content:"";display:block;height:calc(16px + env(safe-area-inset-bottom));flex-shrink:0;}
+  /* title row + close button always reachable */
+  .modal-box > div:first-child{position:sticky;top:0;z-index:5;background:#fff;margin-top:-18px !important;padding-top:18px;padding-bottom:10px;margin-bottom:6px !important;}
+  .modal-box button[onclick^="closeModal"]{min-width:40px;min-height:40px;}
+  /* Save / Cancel row always visible at the bottom of the sheet */
+  .modal-box > button:last-of-type:not([onclick^="closeModal"]),
+  .modal-box > div:last-child:has(> button){position:sticky;bottom:0;z-index:5;background:#fff;box-shadow:0 -10px 10px -6px rgba(255,255,255,1);padding-top:8px;}
+  .modal-box > div:last-child:has(> button){padding-bottom:6px;margin-top:10px !important;}
+  .modal-box > div:last-child:has(> button) > button{min-height:46px;}
+  .modal-box > button:last-of-type:not([onclick^="closeModal"]){min-height:48px;width:100%;}
+  /* form fields */
+  .modal-box .input-f{min-height:46px;}
+  .modal-box textarea.input-f{min-height:84px;}
+  .modal-box input[type=checkbox],.modal-box input[type=radio]{width:20px !important;height:20px !important;flex-shrink:0;}
+  .modal-box label{min-width:0;}
+  .modal-box img{max-width:100%;height:auto;}
+  .modal-box [style*="display:flex"]{min-width:0;}
+}
+@media(max-width:440px){
+  .modal-box [style*="grid-template-columns:1fr 1fr"],.modal-box [style*="grid-template-columns:repeat(2"]{grid-template-columns:1fr !important;}
+  .modal-box [style*="grid-template-columns:1fr 1fr 1fr"],.modal-box [style*="grid-template-columns:repeat(3"]{grid-template-columns:1fr 1fr !important;}
+}
 </style>
 <style id="admin-flat-theme">
 /* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
@@ -8286,6 +8314,16 @@ applyResponsive();
   window.addEventListener('resize',setVh);
   window.addEventListener('orientationchange',function(){setTimeout(setVh,250);});
   if(window.visualViewport)window.visualViewport.addEventListener('resize',setVh);
+  // keep modal sheets inside the visible area when the keyboard opens (iOS + Android)
+  function setVv(){
+    var v=window.visualViewport;if(!v)return;
+    var r=document.documentElement.style;
+    r.setProperty('--vv-top',Math.round(v.offsetTop)+'px');
+    r.setProperty('--vv-h',Math.round(v.height)+'px');
+  }
+  setVv();
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',setVv);window.visualViewport.addEventListener('scroll',setVv);}
+  window.addEventListener('orientationchange',function(){setTimeout(setVv,250);});
   // close drawer when leaving mobile width (rotate / resize) so overlay never sticks
   window.addEventListener('resize',function(){
     if(window.innerWidth>768)document.getElementById('sidebar')?.classList.remove('mobile-open');
