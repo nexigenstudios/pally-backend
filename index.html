@@ -412,6 +412,48 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   table.data-table tr{margin:6px 0 !important;padding:2px 10px !important;}
   table.data-table td{padding:6px 0 !important;min-height:0 !important;}
 }
+
+/* ===== TAB FIT — Android + iOS (v6) ===== */
+.tab-btn,.date-chip{white-space:nowrap;-webkit-user-select:none;user-select:none;line-height:1.2;}
+@media(max-width:768px){
+  /* 2–3 tabs: share the row equally, never overflow, labels wrap if needed */
+  div:has(> .tab-btn){display:flex !important;flex-wrap:nowrap !important;gap:6px !important;min-width:0;max-width:100%;}
+  div:has(> .tab-btn) > .tab-btn{flex:1 1 0 !important;min-width:0;min-height:44px;padding:8px 6px !important;font-size:13px !important;white-space:normal !important;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+  div:has(> .tab-btn) > .tab-btn .material-symbols-outlined{font-size:18px !important;flex-shrink:0;}
+  /* billing row has Clear button beside the tabs: let it drop to its own line */
+  #page-billing > div:first-child{flex-wrap:wrap !important;}
+  #page-billing > div:first-child > .tab-btn{flex:1 1 calc(50% - 6px) !important;}
+  /* 4+ tabs (CMS): one swipeable strip, snap, edge to edge, no ugly wrapping */
+  div:has(> .tab-btn:nth-child(4)){overflow-x:auto !important;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;margin-left:-12px;margin-right:-12px;padding:0 12px 4px;max-width:100vw;}
+  div:has(> .tab-btn:nth-child(4))::-webkit-scrollbar{display:none;}
+  div:has(> .tab-btn:nth-child(4)) > .tab-btn{flex:0 0 auto !important;white-space:nowrap !important;padding:8px 16px !important;scroll-snap-align:center;}
+  /* date filter chips on dashboard: swipeable single row */
+  div:has(> .date-chip){display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px !important;width:100%;max-width:100%;padding-bottom:2px;}
+  div:has(> .date-chip)::-webkit-scrollbar{display:none;}
+  div:has(> .date-chip) > .date-chip{flex:0 0 auto !important;white-space:nowrap;min-height:40px;}
+  /* sidebar tabs: comfortable thumb target, long labels never break layout */
+  .nav-item{min-height:46px;}
+  .nav-item .nav-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media(max-width:360px){
+  div:has(> .tab-btn) > .tab-btn{font-size:12px !important;padding:8px 4px !important;}
+  div:has(> .tab-btn) > .tab-btn .material-symbols-outlined{display:none;}
+}
+
+/* ===== ORDERS TAB FIT (v7) ===== */
+.oc-chip{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #cfd8d2;background:#fff;color:#4b5563;white-space:nowrap;flex:0 0 auto;touch-action:manipulation;}
+.oc-chip.oc-active{background:#1a5c2a;border-color:#1a5c2a;color:#fff;}
+@media(max-width:768px){
+  #order-chips{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;gap:6px !important;margin-left:-10px;margin-right:-10px;padding:0 10px 4px;max-width:100vw;}
+  #order-chips::-webkit-scrollbar{display:none;}
+  #order-chips .oc-chip{min-height:40px;padding:8px 14px;scroll-snap-align:center;}
+  /* filter bar: search full row, status + date side by side, buttons side by side */
+  #page-orders > div:first-child{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px !important;}
+  #page-orders > div:first-child > *{min-width:0 !important;width:100% !important;max-width:none !important;flex:none !important;}
+  #page-orders > div:first-child > div:first-child{grid-column:1/-1;}
+  #page-orders > div:first-child > button{justify-content:center;min-height:44px;white-space:nowrap;}
+  #order-status-f,#order-date-f{min-height:44px;}
+}
 </style>
 <style id="admin-flat-theme">
 /* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
@@ -1404,6 +1446,13 @@ body{background:#eef1ef;color:#1f2937;}
       </div>
     </div>
 
+    <!-- ── CANCELLED ORDERS ── -->
+    <div class="stat-card" style="border-left:3px solid #dc2626;">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:3px;"><span class="material-symbols-outlined ms" style="font-size:16px;vertical-align:middle;">cancel</span> Cancelled Orders</h3>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">View all cancelled orders and delete them permanently from the database.</p>
+      <button onclick="openCancelledOrders()" class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;background:#dc2626;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">list_alt</span>View Cancelled Orders <span id="co-count-badge" style="background:#fff;color:#dc2626;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;">0</span></button>
+    </div>
+
     <!-- ── DANGER ZONE ── -->
     <div class="stat-card" id="s-danger-card" style="border-left:3px solid #dc2626;">
       <h3 style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:3px;">Danger Zone</h3>
@@ -2078,6 +2127,21 @@ body{background:#eef1ef;color:#1f2937;}
   </div>
 </div>
 <!-- Order Bill Modal (added) -->
+<div class="modal-bd" id="cancelled-orders-modal" onclick="if(event.target===this)closeModal('cancelled-orders-modal')">
+  <div class="modal-box" style="max-width:640px;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+      <div style="min-width:0;"><h2 style="font-size:16px;font-weight:800;">Cancelled Orders</h2><p id="co-sub" style="font-size:12px;color:#9ca3af;"></p></div>
+      <button onclick="closeModal('cancelled-orders-modal')" class="btn" style="width:34px;height:34px;min-height:0;border-radius:50%;background:#f3f4f6;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="material-symbols-outlined ms" style="font-size:18px;">close</span></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="co-select-all" onchange="coToggleAll(this.checked)" style="width:18px;height:18px;">Select all</label>
+      <button id="co-del-selected" onclick="coDeleteSelected()" class="btn" style="margin-left:auto;padding:9px 14px;background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;font-size:12px;font-weight:700;">Delete selected</button>
+      <button id="co-del-all" onclick="coDeleteAll()" class="btn" style="padding:9px 14px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;">Delete all</button>
+    </div>
+    <div id="co-list" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:60px;"></div>
+  </div>
+</div>
+
 <div class="modal-bd" id="order-bill-modal" onclick="closeModal('order-bill-modal')">
   <div class="modal-box" style="max-width:780px;padding:18px;" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;">
@@ -2414,6 +2478,7 @@ function subscribeOrders(){
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
     updatePendingBadge();
+    try{refreshCancelledCard();}catch(e){}
     try{ensureBillNumbers();}catch(e){console.warn('bill numbers',e);}
   },e=>console.error('Orders listener:',e));
 }
@@ -3406,14 +3471,15 @@ function renderOrderTimeline(){
 }
 
 // ─── ORDERS ───
-function filterOrders(){renderOrdersTable();renderOrderChips();}
+function filterOrders(){renderOrdersTable();renderOrderChips();try{const a=document.querySelector('#order-chips .oc-active');if(a)a.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}}
 function loadAllOrders(){showToast('Refreshing...');subscribeOrders();}
 
 function renderOrderChips(){
   const el=document.getElementById('order-chips');if(!el)return;
   const counts={};ALL_STATUSES.forEach(s=>counts[s]=0);
   allOrders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++;});
-  el.innerHTML=ALL_STATUSES.map(s=>`<button onclick="document.getElementById('order-status-f').value='${s}';filterOrders()" style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:white;color:#6b7280;transition:.1s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='white'">${s} <span style="font-weight:800;">(${counts[s]})</span></button>`).join('');
+  const cur=(document.getElementById('order-status-f')||{}).value||'';
+  el.innerHTML=`<button class="oc-chip${cur===''?' oc-active':''}" onclick="document.getElementById('order-status-f').value='';filterOrders()">All <span style="font-weight:800;">(${allOrders.length})</span></button>`+ALL_STATUSES.map(s=>`<button class="oc-chip${cur===s?' oc-active':''}" onclick="document.getElementById('order-status-f').value='${s}';filterOrders()">${s} <span style="font-weight:800;">(${counts[s]})</span></button>`).join('');
 }
 
 function renderOrdersTable(){
@@ -4576,8 +4642,9 @@ async function saveCmsToggle(){
 }
 function switchCmsTab(tab,btn){
   ['banners','faqs','blogs','about','terms','privacy','contact'].forEach(t=>{const el=document.getElementById('cms-'+t);if(el)el.style.display=t===tab?'block':'none';});
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+  const row=btn&&btn.parentElement;
+  (row?row.querySelectorAll('.tab-btn'):document.querySelectorAll('.tab-btn')).forEach(b=>b.classList.remove('active'));
+  if(btn){btn.classList.add('active');try{btn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}catch(e){}}
 }
 
 function renderBanners(){
@@ -7976,6 +8043,73 @@ function poPrint(){
   w.document.close();w.print();
 }
 
+/* ===== CANCELLED ORDERS (Settings) ===== */
+function _coEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function _coList(){return (allOrders||[]).filter(o=>o.status==='Cancelled');}
+function refreshCancelledCard(){
+  const n=_coList().length;
+  const b=document.getElementById('co-count-badge');if(b)b.textContent=n;
+  const m=document.getElementById('cancelled-orders-modal');
+  if(m&&m.classList.contains('open'))renderCancelledOrders();
+}
+function openCancelledOrders(){renderCancelledOrders();openModal('cancelled-orders-modal');}
+function renderCancelledOrders(){
+  const list=_coList();
+  const keep=new Set([...document.querySelectorAll('#co-list .co-chk:checked')].map(c=>c.value));
+  document.getElementById('co-sub').textContent=list.length+' cancelled order'+(list.length===1?'':'s');
+  const el=document.getElementById('co-list');
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:32px 10px;color:#9ca3af;font-size:13px;font-weight:600;">No cancelled orders</div>';}
+  else el.innerHTML=list.map(o=>`<div style="display:flex;align-items:center;gap:10px;border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#fff;">
+    <input type="checkbox" class="co-chk" value="${_coEsc(o.firestoreId)}" ${keep.has(o.firestoreId)?'checked':''} onchange="coSyncAll()" style="width:18px;height:18px;flex-shrink:0;">
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:13px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_coEsc(o.orderId||o.firestoreId)} · ₹${(o.total||0).toFixed(0)}</div>
+      <div style="font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_coEsc(o.name||'Customer')}${o.room?' · '+_coEsc(o.room):''}</div>
+      <div style="font-size:11px;color:#9ca3af;">${_coEsc(o.date||'')} ${_coEsc(o.time||'')}</div>
+    </div>
+    <button onclick="coDeleteOne('${_coEsc(o.firestoreId)}')" class="btn" title="Delete permanently" style="width:40px;height:40px;min-height:0;flex-shrink:0;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined ms" style="font-size:20px;">delete</span></button>
+  </div>`).join('');
+  document.getElementById('co-del-all').disabled=!list.length;
+  coSyncAll();
+}
+function coSyncAll(){
+  const c=[...document.querySelectorAll('#co-list .co-chk')];const k=c.filter(x=>x.checked).length;
+  const a=document.getElementById('co-select-all');if(a){a.checked=c.length>0&&k===c.length;}
+  const d=document.getElementById('co-del-selected');if(d){d.disabled=!k;d.textContent=k?('Delete selected ('+k+')'):'Delete selected';d.style.opacity=k?1:.5;}
+}
+function coToggleAll(on){document.querySelectorAll('#co-list .co-chk').forEach(c=>c.checked=on);coSyncAll();}
+async function _coDelete(ids){
+  if(!ids.length)return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    for(let i=0;i<ids.length;i+=400){
+      const b=writeBatch(db);
+      ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'orders',id)));
+      await b.commit();
+    }
+    allOrders=allOrders.filter(o=>!ids.includes(o.firestoreId));
+    showToast(ids.length+' order'+(ids.length===1?'':'s')+' deleted permanently');
+    renderCancelledOrders();refreshCancelledCard();
+    if(currentPage==='orders'){renderOrdersTable();renderOrderChips();}
+    try{refreshDashboard();}catch(e){}
+  }catch(e){console.error(e);showToast('Delete failed: '+(e.message||e));}
+}
+function coDeleteOne(id){
+  if(!confirm('Permanently delete this cancelled order? This cannot be undone.'))return;
+  _coDelete([id]);
+}
+function coDeleteSelected(){
+  const ids=[...document.querySelectorAll('#co-list .co-chk:checked')].map(c=>c.value);
+  if(!ids.length)return;
+  if(!confirm('Permanently delete '+ids.length+' selected order(s)? This cannot be undone.'))return;
+  _coDelete(ids);
+}
+function coDeleteAll(){
+  const ids=_coList().map(o=>o.firestoreId);
+  if(!ids.length)return;
+  if(!confirm('Permanently delete ALL '+ids.length+' cancelled orders? This cannot be undone.'))return;
+  _coDelete(ids);
+}
+
 function navAdmin(page){
   currentPage=page;
   if(page==='chats'&&typeof chatMobileShow==='function')chatMobileShow('list');
@@ -8003,7 +8137,7 @@ function navAdmin(page){
   if(page==='meat')loadMeatAdmin();
   if(page==='campaigns'){loadLuckyDrawAdmin();}
   if(page==='cms'){loadCmsToggle();renderBanners();renderFaqs();renderBlogs();}
-  if(page==='settings'){
+  if(page==='settings'){try{refreshCancelledCard();}catch(e){}
     initRoomDeliveryCard();
     // Populate account email
     const myEmailEl=document.getElementById('s-my-email');
