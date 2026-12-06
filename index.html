@@ -454,6 +454,40 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   #page-orders > div:first-child > button{justify-content:center;min-height:44px;white-space:nowrap;}
   #order-status-f,#order-date-f{min-height:44px;}
 }
+
+/* ===== ORDERS: COMPACT MOBILE CARD (v8) ===== */
+@media(max-width:768px){
+  #orders-tbody tr{display:grid !important;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:8px 10px !important;margin:6px 0 !important;border-radius:6px;}
+  #orders-tbody tr td{display:block !important;padding:0 !important;border:0 !important;min-height:0 !important;text-align:left !important;background:transparent !important;overflow-wrap:break-word !important;word-break:normal !important;min-width:0;}
+  #orders-tbody tr td::before{display:none !important;}
+  #orders-tbody tr td .tdv{overflow-wrap:break-word !important;word-break:normal !important;}
+  /* row 1: order id (left) + amount (right) */
+  #orders-tbody td[data-label="Order ID"]{grid-column:1;grid-row:1;}
+  #orders-tbody td[data-label="Order ID"] .tdv{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;font-size:11px !important;line-height:1.3;}
+  #orders-tbody td[data-label="Order ID"] .tdv > div{display:inline-block;margin:0 !important;}
+  #orders-tbody td[data-label="Revenue"]{grid-column:2;grid-row:1;text-align:right !important;}
+  #orders-tbody td[data-label="Revenue"] .tdv{font-size:14px !important;white-space:nowrap;}
+  /* row 2: customer (one line, no avatar) */
+  #orders-tbody td[data-label="Customer"]{grid-column:1 / -1;grid-row:2;}
+  #orders-tbody td[data-label="Customer"] .tdv > div{display:flex;align-items:baseline;gap:8px;}
+  #orders-tbody td[data-label="Customer"] .tdv > div > div:first-child{display:none;}
+  #orders-tbody td[data-label="Customer"] .tdv > div > div:last-child{display:flex;align-items:baseline;gap:8px;min-width:0;}
+  #orders-tbody td[data-label="Customer"] .tdv > div > div:last-child > div:first-child{font-size:12px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;}
+  #orders-tbody td[data-label="Customer"] .tdv > div > div:last-child > div:last-child{font-size:11px !important;white-space:nowrap;}
+  /* row 3: items + payment on one line */
+  #orders-tbody td[data-label="Items"]{grid-column:1;grid-row:3;}
+  #orders-tbody td[data-label="Items"] .tdv{font-size:11px !important;font-weight:600;white-space:nowrap;}
+  #orders-tbody td[data-label="Items"] .tdv br,#orders-tbody td[data-label="Items"] .tdv button{display:none;}
+  #orders-tbody td[data-label="Payment"]{grid-column:2;grid-row:3;text-align:right !important;}
+  #orders-tbody td[data-label="Payment"] .tdv{font-size:11px !important;white-space:nowrap;}
+  /* row 4: status + actions */
+  #orders-tbody td[data-label="Status"]{grid-column:1;grid-row:4;margin-top:3px;}
+  #orders-tbody td[data-label="Status"] select{width:100% !important;min-width:0 !important;min-height:34px !important;padding:4px 24px 4px 8px !important;font-size:12px !important;}
+  #orders-tbody td[data-label="Action"]{grid-column:2;grid-row:4;margin-top:3px;}
+  #orders-tbody td[data-label="Action"] .tdv{display:flex !important;gap:5px !important;justify-content:flex-end !important;flex-wrap:nowrap;}
+  #orders-tbody td[data-label="Action"] .tdv button{min-height:34px !important;padding:4px 10px !important;font-size:11px !important;margin:0 !important;white-space:nowrap;}
+  #orders-tbody td[data-label="Action"] .tdv button .material-symbols-outlined{font-size:14px !important;}
+}
 </style>
 <style id="admin-flat-theme">
 /* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
@@ -578,7 +612,7 @@ body{background:#eef1ef;color:#1f2937;}
         <span class="material-symbols-outlined ms" id="quick-room-delivery-icon" style="font-size:15px;">storefront</span>
         <span id="quick-room-delivery-label">Store Open: ON</span>
       </button>
-      <button onclick="refreshAll()" id="topbar-refresh" class="btn" style="display:flex;align-items:center;gap:5px;padding:7px 14px;background:white;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:600;color:#6b7280;"><span class="material-symbols-outlined ms" style="font-size:15px;">refresh</span><span class="tb-txt">Refresh</span></button>
+      <button onclick="topbarRefresh()" id="topbar-refresh" class="btn" style="display:flex;align-items:center;gap:5px;padding:7px 14px;background:white;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:600;color:#6b7280;"><span class="material-symbols-outlined ms" style="font-size:15px;">refresh</span><span class="tb-txt">Refresh</span></button>
     </div>
     <div style="padding:20px;flex:1;" id="pages-wrapper">
 
@@ -2388,6 +2422,7 @@ function enterAdminApp(user){
   document.getElementById('admin-av').textContent=(user.email||'A')[0].toUpperCase();
   applyHostelScopeUI();
   initData();
+  try{setTimeout(ntPrompt,1500);}catch(e){}
   showToast(scopedHostel?('Welcome — managing '+scopedHostel.hostelName+' branch'):'Welcome, Santhom Stores Admin!');
 }
 
@@ -2467,6 +2502,7 @@ function subscribeOrders(){
       const dateObj=data.createdAt?.toDate?.()||new Date(0);
       return{firestoreId:d.id,...data,dateObj,time:dateObj.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),date:dateObj.toLocaleDateString('en-IN')};
     });
+    try{ntHandleOrders(allOrders);}catch(e){console.warn('notify orders',e);}
     if(!first&&prev.length){
       const newOnes=allOrders.filter(o=>!prev.includes(o.firestoreId)&&o.source!=='billing');
       if(newOnes.length){const f=document.getElementById('new-order-flash');f.style.display='flex';setTimeout(()=>f.style.display='none',10000);}
@@ -2491,6 +2527,7 @@ function subscribeProducts(){
     : query(collection(db,'products'),orderBy('createdAt','desc'));
   productsUnsub=onSnapshot(q,snap=>{
     allProducts=snap.docs.map(d=>({id:d.id,...d.data()}));
+    try{ntHandleProducts(allProducts);}catch(e){console.warn('notify products',e);}
     if(currentPage==='products')renderProductsAdmin();
     if(currentPage==='billing')renderBillSearch();
     populatePurchaseProductSelect();
@@ -2810,6 +2847,11 @@ async function loadCmsData(){
   }catch(e){console.error('loadCmsData:',e);}
 }
 
+function topbarRefresh(){
+  if(currentPage==='dashboard'){showToast('Refreshing site...');setTimeout(()=>location.reload(),150);return;}
+  if(currentPage==='orders'){loadAllOrders();return;}
+  refreshAll();
+}
 function refreshAll(){loadPurchases();loadAllBatches();loadWorkers();loadCustomers();loadSettings();loadCmsData();showToast('Refreshed!');}
 
 // ═══════════════════════════════════════════════════════════
@@ -9048,6 +9090,104 @@ function labelTableCells(){
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+</script>
+<script>
+// ─── ADMIN ALERTS: new orders, cancellations, stock, pending reminders ───
+const _nt={orders:new Map(),ordersReady:false,stock:new Map(),stockReady:false,reminded:new Set()};
+function ntPrefs(){try{return JSON.parse(localStorage.getItem('santhomart_notif_prefs')||'{}');}catch(e){return{};}}
+function ntBeep(){
+  if(ntPrefs().sound===false)return;
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(0.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);o.start();o.stop(ac.currentTime+0.5);}catch(e){}
+}
+// visible tab -> in-app toast + sound; hidden/background -> system notification
+async function adminNotify(title,body,tag,page){
+  ntBeep();
+  if(document.visibilityState==='visible'){try{showToast(title+' — '+body);}catch(e){}}
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  if(document.visibilityState==='visible')return;
+  const opts={body,tag:tag||undefined,renotify:!!tag,icon:'apple-touch-icon.png',badge:'apple-touch-icon.png',data:{page:page||'dashboard'}};
+  try{
+    const reg=navigator.serviceWorker&&(await navigator.serviceWorker.getRegistration());
+    if(reg&&reg.showNotification){await reg.showNotification(title,opts);return;}
+  }catch(e){}
+  try{const n=new Notification(title,opts);n.onclick=()=>{window.focus();try{navAdmin(opts.data.page);}catch(e){}n.close();};}catch(e){}
+}
+function _ntOrderLine(o){return (o.orderId||String(o.firestoreId||'').slice(0,6))+' · ₹'+Math.round(o.total||0)+(o.name?' · '+o.name:'');}
+function ntHandleOrders(list){
+  if(!_nt.ordersReady){list.forEach(o=>_nt.orders.set(o.firestoreId,o.status));_nt.ordersReady=true;return;}
+  const fresh=[],cancelled=[];
+  list.forEach(o=>{
+    const prev=_nt.orders.get(o.firestoreId);
+    if(prev===undefined){if(o.source!=='billing'&&o.status!=='Cancelled')fresh.push(o);}
+    else if(prev!=='Cancelled'&&o.status==='Cancelled')cancelled.push(o);
+    _nt.orders.set(o.firestoreId,o.status);
+  });
+  if(fresh.length)adminNotify(fresh.length>1?fresh.length+' new orders':'New order',fresh.length>1?fresh.slice(0,3).map(_ntOrderLine).join(', '):_ntOrderLine(fresh[0]),'nt-new-order','orders');
+  if(cancelled.length)adminNotify(cancelled.length>1?cancelled.length+' orders cancelled':'Order cancelled',cancelled.slice(0,3).map(_ntOrderLine).join(', '),'nt-cancelled','orders');
+}
+function _ntStockState(p){if(typeof p.stock!=='number')return null;return p.stock<=0?'out':p.stock<10?'low':'ok';}
+function ntHandleProducts(list){
+  const low=[],out=[];
+  list.forEach(p=>{
+    const st=_ntStockState(p);if(!st)return;
+    const prev=_nt.stock.get(p.id);
+    if(_nt.stockReady&&prev!==st){
+      if(st==='out')out.push(p);
+      else if(st==='low'&&prev==='ok')low.push(p);
+    }
+    _nt.stock.set(p.id,st);
+  });
+  const nm=a=>a.slice(0,3).map(p=>p.name||'Product').join(', ')+(a.length>3?' +'+(a.length-3)+' more':'');
+  if(!_nt.stockReady){
+    _nt.stockReady=true;
+    // once per session: summary of what already needs attention
+    let nl=0,no=0;_nt.stock.forEach(v=>{if(v==='low')nl++;if(v==='out')no++;});
+    if((nl||no)&&!sessionStorage.getItem('nt_stock_summary')){sessionStorage.setItem('nt_stock_summary','1');adminNotify('Stock alert',no+' out of stock, '+nl+' low stock','nt-stock-summary','stock');}
+    return;
+  }
+  if(out.length)adminNotify('Out of stock',nm(out),'nt-out-stock','stock');
+  if(low.length)adminNotify('Low stock',nm(low),'nt-low-stock','stock');
+}
+// pending orders nobody has accepted for 10+ minutes
+setInterval(()=>{
+  try{
+    if(!_nt.ordersReady)return;
+    const late=(allOrders||[]).filter(o=>o.status==='Pending'&&o.source!=='billing'&&Date.now()-o.dateObj.getTime()>10*60000&&!_nt.reminded.has(o.firestoreId));
+    if(late.length){late.forEach(o=>_nt.reminded.add(o.firestoreId));adminNotify(late.length+' pending order'+(late.length>1?'s':'')+' waiting',late.slice(0,3).map(_ntOrderLine).join(', '),'nt-pending','orders');}
+  }catch(e){}
+},5*60000);
+
+// ─── ask permission when entering ───
+function ntIsIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function ntStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}
+function ntPrompt(){
+  if(sessionStorage.getItem('nt_prompt_done'))return;
+  const supported='Notification' in window;
+  if(supported&&Notification.permission!=='default')return;
+  if(document.getElementById('nt-prompt'))return;
+  const needInstall=!supported&&ntIsIOS()&&!ntStandalone();
+  if(!supported&&!needInstall)return;
+  const d=document.createElement('div');d.id='nt-prompt';
+  d.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:420px;margin:0 auto;background:#111827;color:#fff;border-radius:10px;padding:14px;z-index:700;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;';
+  d.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:4px;">Turn on notifications?</div>'
+    +'<div style="color:#d1d5db;line-height:1.4;margin-bottom:10px;">'+(needInstall?'On iPhone, tap Share → Add to Home Screen, then open the app from your home screen to enable alerts.':'Get alerts for new orders, cancellations, low stock and out of stock.')+'</div>'
+    +'<div style="display:flex;gap:8px;">'+(needInstall?'':'<button id="nt-yes" style="flex:1;min-height:44px;border:none;border-radius:8px;background:#2d8a45;color:#fff;font-weight:800;font-size:14px;">Enable</button>')+'<button id="nt-no" style="flex:1;min-height:44px;border:1px solid #4b5563;border-radius:8px;background:transparent;color:#fff;font-weight:700;font-size:14px;">'+(needInstall?'Got it':'Not now')+'</button></div>';
+  document.body.appendChild(d);
+  const close=()=>{sessionStorage.setItem('nt_prompt_done','1');d.remove();};
+  d.querySelector('#nt-no').onclick=close;
+  const y=d.querySelector('#nt-yes');
+  if(y)y.onclick=async()=>{
+    try{
+      const r=await Notification.requestPermission();
+      if(r==='granted'){
+        try{const reg=await navigator.serviceWorker.getRegistration();const o={body:'You will get order and stock alerts here.',icon:'apple-touch-icon.png',tag:'nt-welcome'};if(reg)reg.showNotification('Notifications enabled',o);else new Notification('Notifications enabled',o);}catch(e){}
+        showToast('Notifications enabled');
+      }else showToast('Notifications blocked — enable them in browser settings');
+    }catch(e){}
+    try{updatePushNotifStatus();}catch(e){}
+    close();
+  };
+}
 </script>
 <script>
 if('serviceWorker' in navigator){
