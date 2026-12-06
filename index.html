@@ -913,13 +913,14 @@ body{background:#eef1ef;color:#1f2937;}
 <div class="page-content" id="page-orders">
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;">
     <div style="position:relative;flex:1;min-width:200px;"><span class="material-symbols-outlined ms" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:#9ca3af;">search</span><input id="order-search" type="text" placeholder="Search order, customer, room..." oninput="filterOrders()" class="input-f" style="padding-left:34px;"></div>
-    <select id="order-status-f" onchange="filterOrders()" class="input-f" style="width:auto;min-width:140px;"><option value="">All Statuses</option><option>Pending</option><option>Accepted</option><option>Preparing</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select>
-    <!-- Note: "Out for Delivery" = "Ready for Pickup" and "Delivered" = "Completed" in store context -->
+    <select id="order-status-f" onchange="filterOrders()" class="input-f" style="width:auto;min-width:140px;"><option value="">All Statuses</option><option>Pending</option><option>Accepted</option><option>Delivered</option><option>Cancelled</option></select>
+    <!-- Note: "Delivered" = "Completed" in store context -->
     <input type="date" id="order-date-f" onchange="filterOrders()" class="input-f" style="width:auto;">
     <button onclick="loadAllOrders()" class="btn" style="display:flex;align-items:center;gap:5px;padding:9px 14px;background:#2d8a45;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:15px;">refresh</span>Refresh</button>
     <button onclick="openOrdersPackingModal()" class="btn" style="display:flex;align-items:center;gap:5px;padding:9px 14px;background:#c2410c;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;" title="Download packing list for Sunday delivery"><span class="material-symbols-outlined ms" style="font-size:15px;">inventory_2</span>Packing List</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="order-chips"></div>
+  <div id="order-bulk-bar" style="display:none;margin-bottom:12px;"></div>
   <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Mode</th><th>Pickup Location</th><th>Items</th><th>Payment</th><th>Revenue</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="orders-tbody"></tbody></table></div>
     <div id="orders-empty" style="text-align:center;padding:40px;color:#9ca3af;display:none;"><span class="material-symbols-outlined ms" style="font-size:36px;display:block;margin-bottom:6px;">receipt_long</span><div style="font-weight:700;">No orders found</div></div>
@@ -2416,9 +2417,9 @@ let ordersUnsub=null, productsUnsub=null;
 let dateMode='today', workerRoleFilter='';
 let upiQrUrl='';
 
-const ALL_STATUSES=['Pending','Accepted','Preparing','Out for Delivery','Delivered','Cancelled'];
+const ALL_STATUSES=['Pending','Accepted','Delivered','Cancelled'];
 const WORKER_ROLES=['Delivery Partner','Reception','Manager','Backend Admin','Customer Support','Inventory Staff','Kitchen Staff','Cashier'];
-const STATUS_BADGE={Pending:'badge-pending',Accepted:'badge-accepted',Preparing:'badge-preparing','Out for Delivery':'badge-delivery',Delivered:'badge-delivered',Cancelled:'badge-cancelled'};
+const STATUS_BADGE={Pending:'badge-pending',Accepted:'badge-accepted',Delivered:'badge-delivered',Cancelled:'badge-cancelled'};
 const ROLE_COLORS={'Delivery Partner':'#7c3aed','Manager':'#2563eb','Backend Admin':'#2d8a45','Customer Support':'#16a34a','Inventory Staff':'#d97706','Kitchen Staff':'#c2410c','Cashier':'#0891b2'};
 
 function catFb(cat){
@@ -2435,8 +2436,8 @@ function catFb(cat){
   };
   return m[cat]||'https://images.unsplash.com/photo-1542838132-92c53300491e?w=60&h=60&fit=crop';
 }
-// Always store pickup — show readable label for "Out for Delivery"
-function adminDisplayStatus(s){ return s==='Out for Delivery'?'Ready for Pickup':s==='Delivered'?'Completed':s; }
+// Delivered shows as "Completed"
+function adminDisplayStatus(s){ return s==='Delivered'?'Completed':s; }
 
 // ─── AUTH (admin-only gate) ───
 // Any Firebase Auth account can technically sign in, but only accounts with
@@ -2585,7 +2586,8 @@ function subscribeOrders(){
     allOrders=snap.docs.map(d=>{
       const data=d.data({serverTimestamps:'estimate'});
       const dateObj=data.createdAt?.toDate?.()||new Date(0);
-      return{firestoreId:d.id,...data,dateObj,time:dateObj.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),date:dateObj.toLocaleDateString('en-IN')};
+      const status=(data.status==='Preparing'||data.status==='Out for Delivery')?'Accepted':data.status; // legacy statuses removed
+      return{firestoreId:d.id,...data,status,dateObj,time:dateObj.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),date:dateObj.toLocaleDateString('en-IN')};
     });
     try{ntHandleOrders(allOrders);}catch(e){console.warn('notify orders',e);}
     if(!first&&prev.length){
@@ -2594,7 +2596,7 @@ function subscribeOrders(){
     }
     first=false;
     refreshDashboard();
-    if(currentPage==='orders')renderOrdersTable();
+    if(currentPage==='orders'){renderOrdersTable();renderOrderChips();}
     if(currentPage==='analytics')renderAnalytics();
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
@@ -3434,7 +3436,7 @@ function renderStatusBreakdown(orders){
   const counts={};ALL_STATUSES.forEach(s=>counts[s]=0);
   orders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++;});
   const total=orders.length||1;
-  const colors={Pending:'#d97706',Accepted:'#2563eb',Preparing:'#c2410c','Out for Delivery':'#7c3aed',Delivered:'#16a34a',Cancelled:'#dc2626'};
+  const colors={Pending:'#d97706',Accepted:'#2563eb',Delivered:'#16a34a',Cancelled:'#dc2626'};
   el.innerHTML=ALL_STATUSES.map(s=>`<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px;"><span>${s}</span><span style="color:${colors[s]};font-weight:700;">${counts[s]}</span></div><div style="height:6px;background:#f3f4f6;border-radius:999px;overflow:hidden;"><div style="height:100%;width:${(counts[s]/total*100).toFixed(1)}%;background:${colors[s]};border-radius:999px;"></div></div></div>`).join('');
 }
 
@@ -3602,11 +3604,50 @@ function filterOrders(){renderOrdersTable();renderOrderChips();try{const a=docum
 function loadAllOrders(){showToast('Refreshing...');subscribeOrders();}
 
 function renderOrderChips(){
+  renderOrderBulkBar();
   const el=document.getElementById('order-chips');if(!el)return;
   const counts={};ALL_STATUSES.forEach(s=>counts[s]=0);
   allOrders.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++;});
   const cur=(document.getElementById('order-status-f')||{}).value||'';
   el.innerHTML=`<button class="oc-chip${cur===''?' oc-active':''}" onclick="document.getElementById('order-status-f').value='';filterOrders()">All <span style="font-weight:800;">(${allOrders.length})</span></button>`+ALL_STATUSES.map(s=>`<button class="oc-chip${cur===s?' oc-active':''}" onclick="document.getElementById('order-status-f').value='${s}';filterOrders()">${s} <span style="font-weight:800;">(${counts[s]})</span></button>`).join('');
+}
+
+function getOrdersTabFiltered(){
+  const search=(document.getElementById('order-search')?.value||'').toLowerCase();
+  const statusF=document.getElementById('order-status-f')?.value||'';
+  const dateF=document.getElementById('order-date-f')?.value||'';
+  return allOrders.filter(o=>{
+    const ms=!search||(o.orderId||'').toLowerCase().includes(search)||(o.name||'').toLowerCase().includes(search)||(o.room||'').toLowerCase().includes(search)||(o.phone||'').toLowerCase().includes(search);
+    const mst=!statusF||o.status===statusF;
+    const md=!dateF||o.date===new Date(dateF).toLocaleDateString('en-IN');
+    return ms&&mst&&md;
+  });
+}
+
+function renderOrderBulkBar(){
+  const bar=document.getElementById('order-bulk-bar');if(!bar)return;
+  const statusF=document.getElementById('order-status-f')?.value||'';
+  const n=getOrdersTabFiltered().length;
+  if(statusF==='Pending'&&n>0){
+    bar.style.display='block';
+    bar.innerHTML=`<button onclick="bulkSetFilteredStatus('Pending','Accepted')" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:#2563eb;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:16px;">done_all</span>Accept All (${n})</button>`;
+  }else if(statusF==='Accepted'&&n>0){
+    bar.style.display='block';
+    bar.innerHTML=`<button onclick="bulkSetFilteredStatus('Accepted','Delivered')" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:#16a34a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:16px;">task_alt</span>Mark All Delivered (${n})</button>`;
+  }else{
+    bar.style.display='none';bar.innerHTML='';
+  }
+}
+
+async function bulkSetFilteredStatus(from,to){
+  const list=getOrdersTabFiltered().filter(o=>o.status===from);
+  if(!list.length){showToast('No '+from.toLowerCase()+' orders');return;}
+  const label=to==='Delivered'?'mark as delivered':'accept';
+  if(!confirm(`${label.charAt(0).toUpperCase()+label.slice(1)} all ${list.length} ${from.toLowerCase()} orders shown?`))return;
+  const{db,doc,updateDoc}=window._fb;
+  const res=await Promise.all(list.map(o=>updateDoc(doc(db,'orders',o.firestoreId),{status:to}).then(()=>true).catch(()=>false)));
+  const done=res.filter(Boolean).length;
+  showToast(done===list.length?`${done} orders → ${to}`:`${done} of ${list.length} updated — some failed`);
 }
 
 function renderOrdersTable(){
