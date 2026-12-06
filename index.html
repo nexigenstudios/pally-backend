@@ -1573,6 +1573,15 @@ body{background:#eef1ef;color:#1f2937;}
       <button onclick="openCancelledOrders()" class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;background:#dc2626;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">list_alt</span>View Cancelled Orders <span id="co-count-badge" style="background:#fff;color:#dc2626;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;">0</span></button>
     </div>
 
+    <!-- ── BILL WHATSAPP NUMBER ── -->
+    <div class="stat-card" style="border-left:3px solid #25d366;">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:3px;"><span class="material-symbols-outlined ms" style="font-size:16px;vertical-align:middle;">send</span> Bill WhatsApp Number</h3>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">"Send on WhatsApp" on a bill will go to this number. Leave empty to send to the customer's own number.</p>
+      <label class="lbl">WhatsApp Number</label>
+      <input id="s-bill-wa" type="tel" class="input-f" placeholder="+91 98765 43210">
+      <button onclick="saveBillWhatsapp()" class="btn" style="margin-top:10px;padding:9px 18px;background:#25d366;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;">Save Number</button>
+    </div>
+
     <!-- ── DANGER ZONE ── -->
     <div class="stat-card" id="s-danger-card" style="border-left:3px solid #dc2626;">
       <h3 style="font-size:14px;font-weight:700;color:#dc2626;margin-bottom:3px;">Danger Zone</h3>
@@ -2672,6 +2681,10 @@ async function loadSettings(){
       if(d.name)document.getElementById('s-store-name').value=d.name;
       if(d.deliveryTime)document.getElementById('s-delivery-time').value=d.deliveryTime;
       if(d.phone)document.getElementById('s-phone').value=d.phone;
+      if(d.billWhatsapp!==undefined){
+        const bw=document.getElementById('s-bill-wa');if(bw)bw.value=d.billWhatsapp||'';
+        try{localStorage.setItem('santhom_bill_wa',d.billWhatsapp||'');}catch(e){}
+      }
     }
   }catch(e){console.error('loadSettings:',e);}
   initRoomDeliveryCard();
@@ -9174,30 +9187,51 @@ async function copyOrderBillImage(){
   }
 }
 
-function whatsappOrderBill(){
+async function saveBillWhatsapp(){
+  const el=document.getElementById('s-bill-wa');if(!el)return;
+  const raw=el.value.trim();
+  if(raw&&raw.replace(/\D/g,'').length<10){showToast('Enter a valid WhatsApp number');return;}
+  try{
+    const{db,doc,setDoc}=window._fb;
+    await setDoc(doc(db,'settings','store'),{billWhatsapp:raw},{merge:true});
+    try{localStorage.setItem('santhom_bill_wa',raw);}catch(e){}
+    showToast(raw?'Bill WhatsApp number saved':'Number cleared – bills go to the customer');
+  }catch(e){console.error('saveBillWhatsapp',e);showToast('Could not save: '+(e.message||e));}
+}
+
+async function whatsappOrderBill(){
   const o=_obm.order; if(!o)return;
   const d=getOrderBillData(o);
-  const lines=[
-    `*${d.store.name}*`,
-    `Bill: ${d.billNo}`,
-    `Date: ${d.date} ${d.time}`,
-    `Customer: ${d.name}`,
-    '------------------------',
-    ...d.items.map((i,n)=>`${n+1}. ${i.name} x${i.qty} — ₹${(i.qty*i.price).toFixed(2)}`),
-    '------------------------',
-    `Subtotal: ₹${d.subtotal.toFixed(2)}`,
-    ...(d.discount>0?[`Discount: -₹${d.discount.toFixed(2)}`]:[]),
-    ...(d.gst>0?[`GST${d.gstPct?' ('+d.gstPct+'%)':''}: ₹${d.gst.toFixed(2)}`]:[]),
-    ...(Math.abs(d.other)>=0.01?[`${d.other>0?'Other charges':'Adjustment'}: ${d.other<0?'-':''}₹${Math.abs(d.other).toFixed(2)}`]:[]),
-    `*Total: ₹${d.total.toFixed(2)}*`,
-    ...(d.payment?[`Payment: ${d.payment}`]:[]),
-    '',
-    'Thank you for shopping with us!'
-  ];
-  let p=String(d.phone).replace(/\D/g,'');
-  if(p.length===10)p='91'+p;           // Indian mobile without country code
-  const url='https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(lines.join('\n'));
-  window.open(url,'_blank');
+  const norm=v=>{let p=String(v||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p.length>=11?p:'';};
+  const shopNo=norm(document.getElementById('s-bill-wa')?.value||localStorage.getItem('santhom_bill_wa'));
+  const to=shopNo||norm(d.phone);           // settings number first, else customer (as before)
+  const url='https://wa.me/'+to;
+  const name='bill-'+String(o.orderId||o.firestoreId||'order').replace(/[^\w-]+/g,'')+'.png';
+  showToast('Preparing thermal bill…');
+  try{
+    const blob0=await _billBlob(o,'thermal'); // thermal receipt image, same as Copy Bill
+    const file=new File([blob0],name,{type:'image/png'});
+    // Phone: share sheet with the image already attached (no pasting)
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      showToast(shopNo?('Pick WhatsApp, then send to +'+shopNo):'Pick WhatsApp, then the customer');
+      await navigator.share({files:[file],title:'Bill '+d.billNo});
+      return;
+    }
+    // Desktop / unsupported: copy image and open the chat
+    if(navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob0})]);
+      showToast('Thermal bill copied – paste it in the chat');
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob0);a.download=name;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      showToast('Thermal bill saved – attach it in the chat');
+    }
+    if(!window.open(url,'_blank'))showToast('Allow pop-ups to open WhatsApp');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    console.error('whatsappOrderBill',e);
+    showToast('Could not create bill image: '+(e.message||e));
+  }
 }
 
 // ─── MOBILE: label table cells so rows can render as cards ────────────────────
