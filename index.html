@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Santhom Stores – Admin</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -54,7 +53,7 @@
   onAuthStateChanged(auth, user => { window._adminUser = user; if (window._onAdminAuth) window._onAdminAuth(user); });
 </script>
 <style>
-* { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+* { font-family: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; box-sizing: border-box; }
 .ms { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 .ms-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 #login-screen { position:fixed; inset:0; z-index:500; display:flex; align-items:center; justify-content:center; background:#ffffff; }
@@ -413,6 +412,53 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   table.data-table tr{margin:6px 0 !important;padding:2px 10px !important;}
   table.data-table td{padding:6px 0 !important;min-height:0 !important;}
 }
+</style>
+<style id="admin-flat-theme">
+/* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
+body{background:#eef1ef;color:#1f2937;}
+#main{background:#eef1ef;}
+#sidebar{border-right:1px solid #cfd8d2;}
+.nav-item{border-radius:3px;margin:1px 6px;padding:9px 12px;font-weight:600;transition:none;}
+.nav-item.active{background:#1a5c2a;border-left:3px solid #f5b301;padding-left:11px;}
+.stat-card{border-radius:4px;border:1px solid #cfd8d2;border-left:4px solid #2d8a45;padding:14px 16px;}
+.data-table{border:1px solid #cfd8d2;}
+.data-table th{background:#e6ece8;color:#1f2937;font-size:12px;letter-spacing:0;text-transform:none;border:1px solid #cfd8d2;padding:8px 10px;}
+.data-table td{border:1px solid #e1e7e3;padding:8px 10px;}
+.data-table tbody tr:nth-child(even) td{background:#f8faf9;}
+.data-table tr:hover td{background:#eef6f0;}
+.badge{border-radius:3px;font-weight:600;padding:2px 7px;}
+.btn{transition:none;border-radius:4px !important;}
+.btn:active{transform:none;opacity:.8;}
+.modal-bd{backdrop-filter:none;background:rgba(0,0,0,.5);}
+.modal-box{border-radius:6px;border:1px solid #cfd8d2;}
+.input-f{border-radius:4px;background:#fff;border:1px solid #b9c4bd;padding:8px 10px;transition:none;}
+.input-f:focus{border-color:#1a5c2a;}
+.tab-btn,.date-chip{border-radius:4px;}
+.lbl{font-size:12px;font-weight:600;color:#374151;text-transform:none;letter-spacing:0;margin-bottom:3px;}
+#toast{border-radius:4px;}
+#new-order-flash{border-radius:4px;}
+#login-screen{background:#eef1ef;}
+#login-screen > div{border-radius:6px !important;box-shadow:none !important;}
+/* cards written with inline styles across the pages */
+#app div[style*="border-radius:12px"],#app div[style*="border-radius:14px"],#app div[style*="border-radius:16px"]{border-radius:5px !important;}
+#app select,#app input:not([type=checkbox]):not([type=radio]){border-radius:4px;}
+#app [style*="box-shadow"]{box-shadow:none !important;}
+/* ---- billing page ---- */
+#page-billing [style*="border-radius"],#bill-mobile-bar button,#bill-mobile-bar{border-radius:3px !important;}
+#page-billing .tab-btn{border:1px solid #b9c4bd;font-weight:600;}
+#page-billing .tab-btn.active{border-color:#1a5c2a;background:#1a5c2a;}
+#page-billing .stat-card h3{font-size:13px;font-weight:700;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #cfd8d2;}
+#bill-search-results>div,#bill-search-results-inv>div,#bill-preorder-results>div,#bill-cart-items>div{
+  background:#fff !important;border:0 !important;border-bottom:1px solid #e1e7e3 !important;border-radius:0 !important;padding:7px 4px !important;}
+#bill-search-results,#bill-search-results-inv,#bill-preorder-results,#bill-cart-items{gap:0 !important;border:1px solid #cfd8d2;background:#fff;}
+#bill-search-results:empty,#bill-cart-items:empty{border:0;}
+#bill-search-results img,#bill-search-results-inv img,#bill-preorder-results img{border-radius:2px !important;}
+#bill-cart-items>div button{border-radius:3px !important;}
+#bill-cart-items span[style*="border-radius:999px"],#bill-preorder-results span[style*="border-radius:999px"]{border-radius:2px !important;}
+#bill-totals{background:#f8faf9;padding:10px !important;border:1px solid #cfd8d2;border-top:1px solid #cfd8d2 !important;}
+#bill-totals > div:last-child{border-top:1px dashed #111827 !important;}
+#bill-mobile-bar.has-items{border-top:2px solid #1a5c2a !important;box-shadow:none !important;}
+#bill-copy-btn,#bill-mobile-copy-btn{background:#1a5c2a !important;}
 </style>
 </head>
 <body class="bg-gray-100 overflow-hidden">
@@ -818,9 +864,9 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:8px;"><div style="font-size:15px;font-weight:800;">Meat section</div><span id="mt-status" class="badge"></span></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="mt-enabled" onchange="mtSaveEnabled()" style="width:18px;height:18px;accent-color:#2d8a45;"> Show Meat tab on the store</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="mt-enabled" onchange="mtSaveEnabled()" style="width:18px;height:18px;accent-color:#2d8a45;"> Show meat categories on the store</label>
     </div>
-    <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">Meat is pre-order only and has its own window, separate from the main Pre-order page. Customers can order meat only while the window below is open.</div>
+    <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">Meat is pre-order only and has its own window, separate from the main Pre-order page. While the window is open, the meat categories appear in the store like any other category; when it closes they disappear. Meat is always billed separately from daily items, and its bill numbers restart at 1 for every new window.</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
       <div><label class="lbl">Opens at (optional)</label><input id="mt-opens" type="datetime-local" class="input-f"></div>
       <div><label class="lbl">Closes at *</label><input id="mt-closes" type="datetime-local" class="input-f"></div>
@@ -828,24 +874,9 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button onclick="mtStart()" class="btn" style="padding:9px 16px;background:#2d8a45;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;">Start / update pre-order</button>
       <button onclick="mtClose()" class="btn" style="padding:9px 16px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-size:12px;font-weight:700;">Close now</button>
+      <button id="mt-reopen-btn" onclick="mtReopen()" class="btn" style="display:none;padding:9px 16px;background:#dbeafe;color:#1d4ed8;border:none;border-radius:8px;font-size:12px;font-weight:700;">Reopen closed window</button>
     </div>
-  </div>
-  <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px;">
-    <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Store tabs</div>
-    <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">Name and subtitle of the two tabs at the top of the store homepage.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px;">
-      <div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Daily tab</div>
-        <label class="lbl">Tab name</label><input id="mt-daily-name" class="input-f" type="text" maxlength="20" placeholder="Daily" style="margin-bottom:8px;">
-        <label class="lbl">Subtitle</label><input id="mt-daily-sub" class="input-f" type="text" maxlength="36" placeholder="Groceries & fresh" style="margin-bottom:8px;">
-      </div>
-      <div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Meat tab</div>
-        <label class="lbl">Tab name</label><input id="mt-meat-name" class="input-f" type="text" maxlength="20" placeholder="Meat" style="margin-bottom:8px;">
-        <label class="lbl">Subtitle</label><input id="mt-meat-sub" class="input-f" type="text" maxlength="36" placeholder="Pre-order only" style="margin-bottom:8px;">
-      </div>
-    </div>
-    <button onclick="mtSaveTabs()" class="btn" style="padding:9px 16px;background:#2d8a45;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;">Save tabs</button>
+    <div id="mt-reopen-hint" style="display:none;margin-top:10px;font-size:12px;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;"><b>Reopen</b> continues the same window &ndash; existing orders stay and bill numbers carry on. Set a new <b>Closes at</b> time above if the old one has passed. <b>Start / update</b> on a closed window begins a brand-new window (bill numbers restart at 1).</div>
   </div>
   <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
@@ -859,6 +890,11 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
     <div id="mt-list"></div>
     <div style="font-size:13px;font-weight:800;margin:18px 0 6px;">Orders</div>
     <div id="mt-orders"></div>
+  </div>
+  <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px;">
+    <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Previous windows</div>
+    <div style="font-size:12px;color:#6b7280;margin-bottom:10px;">Orders from earlier meat pre-order windows. Cancelled orders from every window are in the separate Cancelled box. Tap a box to open it.</div>
+    <div id="mt-prev"></div>
   </div>
 </div>
 
@@ -1015,7 +1051,7 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
     <!-- Header -->
     <div class="stat-card" style="border-left:3px solid #c0392b;padding:16px 20px;">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#c0392b,#1a5c2a);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#1a5c2a;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
           <span class="material-symbols-outlined ms" style="font-size:22px;color:white;">campaign</span>
         </div>
         <div>
@@ -1607,9 +1643,9 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
         <label class="lbl">Store Section *</label>
         <select id="cat-section" class="input-f">
           <option value="daily">Daily &ndash; groceries, fresh &amp; essentials</option>
-          <option value="meat">Meat &ndash; shown under the Meat tab</option>
+          <option value="meat">Meat &ndash; pre-order only, shown while the Meat window is open</option>
         </select>
-        <div style="font-size:11px;color:#9ca3af;margin-top:5px;">Products in this category appear under the chosen tab on the store homepage. Meat is pre-order only: customers can order it only while a pre-order window is open.</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:5px;">Meat categories show in the store like any other category, but only while the Meat pre-order window is open. Meat orders are always billed separately from daily items.</div>
       </div>
       <div>
         <label class="lbl">Category Image URL</label>
@@ -2378,6 +2414,7 @@ function subscribeOrders(){
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
     updatePendingBadge();
+    try{ensureBillNumbers();}catch(e){console.warn('bill numbers',e);}
   },e=>console.error('Orders listener:',e));
 }
 
@@ -3333,7 +3370,7 @@ function renderOrderTimeline(){
     const label=d.date.split('/').slice(0,2).join('/');
     return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer;" title="₹${Math.round(d.revenue)} revenue · ${d.count} orders · ₹${Math.round(d.profit)} profit" onclick="showToast('${d.date}: ₹'+${Math.round(d.revenue)}+' revenue, ${d.count} orders')">
       <div style="width:100%;position:relative;height:${chartH}px;display:flex;align-items:flex-end;justify-content:center;">
-        <div style="width:70%;background:linear-gradient(to top,#2d8a45dd,#4ade80aa);border-radius:3px 3px 0 0;height:${barH}px;transition:opacity .15s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'"></div>
+        <div style="width:70%;background:#2d8a45;border-radius:2px 2px 0 0;height:${barH}px;transition:opacity .15s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'"></div>
       </div>
       <div style="font-size:9px;color:#9ca3af;margin-top:3px;white-space:nowrap;text-align:center;">${label}</div>
     </div>`;
@@ -3399,7 +3436,7 @@ function renderOrdersTable(){
     const initials=(o.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2);
     const isPickup=true; // store is always pickup
     return`<tr>
-      <td style="font-family:monospace;font-weight:700;color:#2d8a45;font-size:11px;">${o.orderId||o.firestoreId?.substring(0,8)||''}<div style="font-size:10px;color:#9ca3af;font-family:inherit;">${o.date} ${o.time}</div>${o.source==='billing'?'<div><span class="badge" style="background:#eef2ff;color:#4338ca;font-size:9px;margin-top:3px;">'+(o.billType==='invoice'?'INVOICE':'WALK-IN')+'</span></div>':''}</td>
+      <td style="font-family:monospace;font-weight:700;color:#2d8a45;font-size:11px;">${o.billNo?'<div style="font-size:12px;color:#111827;">Bill #'+fmtBillNo(o)+'</div>':''}${o.orderId||o.firestoreId?.substring(0,8)||''}${isMeatOnlyOrder(o)?'<div><span class="badge" style="background:#fee2e2;color:#b91c1c;font-size:9px;margin-top:3px;">MEAT</span></div>':''}<div style="font-size:10px;color:#9ca3af;font-family:inherit;">${o.date} ${o.time}</div>${o.source==='billing'?'<div><span class="badge" style="background:#eef2ff;color:#4338ca;font-size:9px;margin-top:3px;">'+(o.billType==='invoice'?'INVOICE':'WALK-IN')+'</span></div>':''}</td>
       <td><div style="display:flex;align-items:center;gap:7px;"><div style="width:28px;height:28px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0;">${initials}</div><div><div style="font-weight:600;font-size:12px;">${o.name||''}</div><div style="font-size:10px;color:#9ca3af;">${o.phone||''}</div></div></div></td>
       <td>${o.source==='billing'?'<span class="badge" style="background:#eef2ff;color:#4338ca;">Walk-in Bill</span>':'<span class="badge" style="background:#f0fdf4;color:#16a34a;">Store Pickup</span>'}</td>
       <td style="font-size:11px;"><span style="color:#16a34a;font-weight:700;">${o.pickupLocation||'Store Counter'}</span></td>
@@ -6698,21 +6735,33 @@ function resetBill(){
   initBillingPage(); // fresh invoice no./date, re-renders product list (live stock) and empty bill
 }
 
-// Saves the bill as a real document in the `orders` collection (so Dashboard revenue, profit,
+// Share of the bill discount / GST that belongs to one part of a split bill (daily part vs meat part)
+function _billTotalsFor(cart){
+  const full=getBillTotals();
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const share=full.subtotal>0?sub/full.subtotal:0;
+  const discount=share===1?full.discount:Math.round(full.discount*share*100)/100;
+  const afterDiscount=Math.max(0,sub-discount);
+  const gst=afterDiscount*(full.gstPct/100);
+  return{subtotal:sub,discount,gstPct:full.gstPct,gst,total:afterDiscount+gst,afterDiscount};
+}
+
+// Saves the bill as real documents in the `orders` collection (so Dashboard revenue, profit,
 // Orders list, Analytics and status workflow all pick it up) AND deducts stock — in ONE atomic
-// transaction. If anything fails, nothing is deducted and nothing is recorded.
+// transaction. Meat items are always saved as their OWN order/bill (their delivery date is set in
+// Meat & Tabs), numbered per meat pre-order window. Daily bills are numbered per week (Mon-Sun).
 async function commitBill(orderId){
   if(!billCart.length){showToast('Add items to bill first');return null;}
   const inv=billMode==='invoice';
   const g=id=>(document.getElementById(id)?.value||'').trim();
-  const t=getBillTotals();
   const payMode=g('bill-pay-mode')||'Cash';
   const payStatus=inv?(g('inv-pay-status')||'Paid'):'Paid';
   const paid=payStatus==='Paid'&&payMode!=='Credit';
-  const stockItems=billCart.filter(i=>i.isProduct&&!i.preorder);
-  const hasPreorder=billCart.some(i=>i.preorder&&!i.meat);
-  const hasMeat=billCart.some(i=>i.meat);
-  const items=billCart.map(i=>{
+  const dailyCart=billCart.filter(i=>!i.meat), meatCart=billCart.filter(i=>i.meat);
+  const split=dailyCart.length>0&&meatCart.length>0;
+  const stockItems=dailyCart.filter(i=>i.isProduct&&!i.preorder);
+  const hasPreorder=dailyCart.some(i=>i.preorder);
+  const mkItems=cart=>cart.map(i=>{
     const p=i.isProduct?allProducts.find(x=>x.id===i.id):null;
     return{id:i.isProduct?i.id:'',name:i.name,price:Number(i.price)||0,qty:Number(i.qty)||0,category:p?.category||'Other',imageUrl:p?.imageUrl||'',isProduct:!!i.isProduct,...(i.preorder?{preorder:true}:{}),...(i.meat?{meat:true}:{}),...(i.unit?{unit:i.unit}:{})};
   });
@@ -6720,48 +6769,64 @@ async function commitBill(orderId){
   const hostelId=scopedHostel?scopedHostel.hostelId:(firstP?.hostelId||'');
   const hostelName=scopedHostel?scopedHostel.hostelName:(firstP?.hostelName||'');
   const{db,doc,runTransaction,collection,serverTimestamp,auth}=window._fb;
-  const orderRef=doc(collection(db,'orders'));
-  const order={
-    orderId,source:'billing',billType:inv?'invoice':'pos',
-    name:(inv?g('inv-cust-name'):g('pos-cust-name'))||'Walk-in Customer',
-    phone:inv?g('inv-cust-phone'):'',
-    email:inv?g('inv-cust-email'):'',
-    address:inv?g('inv-address'):'',
-    items,
-    subtotal:t.subtotal,discountAmount:t.discount,promoUsed:t.discount>0?'Bill discount':'',
-    gstPct:t.gstPct,gstAmount:t.gst,total:t.total,
-    payment:payMode,paymentStatus:paid?'Paid':(payMode==='Credit'&&payStatus==='Paid'?'Unpaid':payStatus),
-    status:paid?'Delivered':'Pending',
-    deliveryMode:'pickup',pickupLocation:'Store Counter (Walk-in)',pickupPointId:'',
-    notes:g('bill-notes'),
-    invoiceNo:inv?orderId:'',invoiceDate:inv?g('inv-date'):'',dueDate:inv?g('inv-due'):'',
-    hostelId,hostelName,
-    ...(hasPreorder?{preorder:true,preorderWindowId:poState.windowId||''}:{}),
-    ...(hasMeat?{meatPreorder:true,meatWindowId:mtState.windowId||''}:{}),
-    createdAt:serverTimestamp(),createdBy:auth?.currentUser?.email||''
+  const mkOrder=(cart,id,isMeat)=>{
+    const t=split?_billTotalsFor(cart):getBillTotals();
+    return{
+      orderId:id,source:'billing',billType:inv?'invoice':'pos',
+      name:(inv?g('inv-cust-name'):g('pos-cust-name'))||'Walk-in Customer',
+      phone:inv?g('inv-cust-phone'):'',
+      email:inv?g('inv-cust-email'):'',
+      address:inv?g('inv-address'):'',
+      items:mkItems(cart),
+      subtotal:t.subtotal,discountAmount:t.discount,promoUsed:t.discount>0?'Bill discount':'',
+      gstPct:t.gstPct,gstAmount:t.gst,total:t.total,
+      payment:payMode,paymentStatus:paid?'Paid':(payMode==='Credit'&&payStatus==='Paid'?'Unpaid':payStatus),
+      status:isMeat?'Pending':(paid?'Delivered':'Pending'),
+      deliveryMode:'pickup',pickupLocation:'Store Counter (Walk-in)',pickupPointId:'',
+      notes:g('bill-notes'),
+      invoiceNo:inv?id:'',invoiceDate:inv?g('inv-date'):'',dueDate:inv?g('inv-due'):'',
+      hostelId,hostelName,
+      ...(isMeat?{meatPreorder:true,meatWindowId:mtState.windowId||''}:(hasPreorder?{preorder:true,preorderWindowId:poState.windowId||''}:{})),
+      createdAt:serverTimestamp(),createdBy:auth?.currentUser?.email||''
+    };
   };
+  const dailyRef=dailyCart.length?doc(collection(db,'orders')):null;
+  const meatRef=meatCart.length?doc(collection(db,'orders')):null;
+  const dailyBase=dailyCart.length?mkOrder(dailyCart,orderId,false):null;
+  const meatBase=meatCart.length?mkOrder(meatCart,dailyCart.length?orderId+'-M':orderId,true):null;
+  let dailyOrder=null,meatOrder=null;
   try{
     await runTransaction(db,async(txn)=>{
       // all reads first, then writes
       const refs=stockItems.map(i=>doc(db,'products',i.id));
       const snaps=await Promise.all(refs.map(r=>txn.get(r)));
+      const cRef=doc(db,'settings','billCounters');
+      const cSnap=await txn.get(cRef);
       snaps.forEach((snap,k)=>{
         const it=stockItems[k];
         if(!snap.exists())throw new Error('"'+it.name+'" no longer exists.');
         const avail=snap.data().stock??0;
         if(avail<it.qty)throw new Error(avail<=0?'"'+it.name+'" is out of stock.':'"'+it.name+'" — only '+avail+' left, bill has '+it.qty+'.');
       });
+      let cd=cSnap.exists()?cSnap.data():{};const upd={};
+      const take=(series,key)=>{const f=_bnField(series,key);const n=(Number(cd[f])||0)+1;cd={...cd,[f]:n};upd[f]=n;return n;};
+      dailyOrder=dailyBase;meatOrder=meatBase;
+      if(dailyBase&&!inv){const key=_bnWeekKey(new Date());dailyOrder={...dailyBase,billNo:take('daily',key),billSeries:'daily',billKey:key};}
+      if(meatBase){const key=mtState.windowId||'none';meatOrder={...meatBase,billNo:take('meat',key),billSeries:'meat',billKey:key};}
       snaps.forEach((snap,k)=>txn.update(refs[k],{stock:(snap.data().stock??0)-stockItems[k].qty,updatedAt:new Date().toISOString()}));
-      txn.set(orderRef,order);
+      if(dailyRef)txn.set(dailyRef,dailyOrder);
+      if(meatRef)txn.set(meatRef,meatOrder);
+      if(Object.keys(upd).length)txn.set(cRef,upd,{merge:true});
     });
   }catch(e){
     console.error('Bill save failed:',e);
     showToast(e.code==='permission-denied'
-      ?'Not saved: Firestore rules must allow admins to create documents in "orders".'
+      ?'Not saved: Firestore rules must allow admins to create documents in "orders" and write "settings".'
       :(e.message||'Could not save the bill. Nothing was changed.'));
     return null;
   }
-  return{id:orderRef.id,order};
+  if(dailyRef)return{id:dailyRef.id,order:dailyOrder,meat:meatRef?{id:meatRef.id,order:meatOrder}:null};
+  return{id:meatRef.id,order:meatOrder,meat:null};
 }
 
 function _showBillCopyBtn(show){
@@ -6796,7 +6861,7 @@ async function saveBill(){
     billCart.filter(i=>i.isProduct&&i.id&&!i.preorder).forEach(i=>{billQtyById[i.id]=(billQtyById[i.id]||0)+(Number(i.qty)||0);});
     if(Object.keys(billQtyById).length)applyFifoBatchDeduction(billQtyById,false).catch(e=>console.warn('Bill FIFO:',e));
     resetBill();
-    showToast('Bill '+id+' saved · tap Copy Bill to share');
+    showToast(res.meat?'Bill '+id+' saved · meat items saved as a separate bill in Meat & Tabs':(res.order.meatPreorder?'Meat bill M-'+res.order.billNo+' saved · find it in Meat & Tabs':'Bill '+(fmtBillNo(res.order)||id)+' saved · tap Copy Bill to share'));
   }finally{ setBillBusy(false); }
 }
 
@@ -6828,10 +6893,12 @@ async function printBill(){
   try{
     if(direct){try{await ensurePrinterConnected(false);}catch(e){preErr=e;}}
     // Receipt must be built from the bill BEFORE it is reset
-    let html=buildBillHtml(id);
     const res=await commitBill(id);
     if(!res){ if(win)win.close(); return; }
     _usedBillNos.add(id);
+    // The printed bill carries only this order's items — meat goes on its own bill in Meat & Tabs
+    const _printCart=billCart.some(i=>!i.meat)?billCart.filter(i=>!i.meat):billCart;
+    let html=buildBillHtml(fmtBillNo(res.order)||id,_printCart);
     if(getPosPrintStyle().startsWith('thermal')){
       const now=new Date();
       to={...res.order,firestoreId:res.id,createdAt:null,dateObj:now,date:now.toLocaleDateString('en-IN'),time:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
@@ -6848,12 +6915,13 @@ async function printBill(){
     billCart.filter(i=>i.isProduct&&i.id&&!i.preorder).forEach(i=>{pBillQtyById[i.id]=(pBillQtyById[i.id]||0)+(Number(i.qty)||0);});
     if(Object.keys(pBillQtyById).length)applyFifoBatchDeduction(pBillQtyById,false).catch(e=>console.warn('PrintBill FIFO:',e));
     resetBill();
-    showToast('Bill '+id+' saved · stock, orders & revenue updated');
+    showToast(res.meat?'Bill saved · meat items saved as a separate bill in Meat & Tabs':'Bill '+(fmtBillNo(res.order)||id)+' saved · stock, orders & revenue updated');
   }finally{ setBillBusy(false); }
 }
 
-function buildBillHtml(billNo){
-  const{subtotal,discount,gstPct,gst,total}=getBillTotals();
+function buildBillHtml(billNo,cartOverride){
+  const _bcart=cartOverride||billCart;
+  const{subtotal,discount,gstPct,gst,total}=cartOverride?_billTotalsFor(cartOverride):getBillTotals();
   const payMode=document.getElementById('bill-pay-mode')?.value||'Cash';
   const notes=document.getElementById('bill-notes')?.value||'';
   const storeName=document.getElementById('bill-store-name')?.textContent||'Santhom Stores';
@@ -6919,7 +6987,7 @@ function buildBillHtml(billNo){
       </div>`;
   }
 
-  const itemsHtml=billCart.map((item,i)=>`
+  const itemsHtml=_bcart.map((item,i)=>`
     <tr style="border-bottom:1px solid #f3f4f6;">
       <td style="padding:8px 4px;font-size:13px;">${billMode==='invoice'?`<span style="color:#9ca3af;margin-right:6px;">${i+1}.</span>`:'' }${item.name}${(item.selectedWeight||item.unit)?` <span style="font-size:11px;color:#6b7280;">(${item.selectedWeight||item.unit})</span>`:''}</td>
       <td style="padding:8px 4px;text-align:center;font-size:13px;">${item.qty}</td>
@@ -7384,13 +7452,8 @@ function _mtStatus(){
 async function loadMeatAdmin(){
   try{
     const{db,doc,getDoc}=window._fb;
-    const [m,t]=await Promise.all([getDoc(doc(db,'settings','meat')),getDoc(doc(db,'settings','tabs'))]);
+    const m=await getDoc(doc(db,'settings','meat'));
     if(m.exists()){const d=m.data();mtState={enabled:d.enabled!==false,open:!!d.open,opensAt:Number(d.opensAt)||0,closesAt:Number(d.closesAt)||0,windowId:d.windowId||''};}
-    const tc=t.exists()?t.data():{};
-    ['daily','meat'].forEach(k=>{const c=tc[k]||{};
-      document.getElementById('mt-'+k+'-name').value=c.name||'';
-      document.getElementById('mt-'+k+'-sub').value=c.sub||'';
-      });
   }catch(e){console.error('loadMeatAdmin',e);showToast('Could not load meat settings');}
   document.getElementById('mt-enabled').checked=!!mtState.enabled;
   document.getElementById('mt-opens').value=mtState.opensAt?_poToLocalInput(mtState.opensAt):'';
@@ -7418,19 +7481,65 @@ async function mtStart(){
     renderMeatAdmin();
   }catch(e){showToast('Could not save: '+(e.message||e));}
 }
+async function mtReopen(){
+  if(!mtState.windowId){showToast('No earlier window to reopen \u2014 use Start instead');return;}
+  const cv=document.getElementById('mt-closes').value, ov=document.getElementById('mt-opens').value;
+  const closesAt=cv?new Date(cv).getTime():0, opensAt=ov?new Date(ov).getTime():0;
+  if(!closesAt||closesAt<=Date.now()){showToast('Pick a new closing time in the future to reopen');document.getElementById('mt-closes').focus();return;}
+  if(opensAt&&opensAt>=closesAt){showToast('Opening time must be before closing time');return;}
+  if(!confirm('Reopen the closed meat pre-order? Meat categories will show on the store again and new orders will join this same window.'))return;
+  const data={open:true,opensAt,closesAt};
+  try{
+    const{db,doc,setDoc}=window._fb;
+    await setDoc(doc(db,'settings','meat'),data,{merge:true});
+    mtState={...mtState,...data};
+    showToast('Meat pre-order reopened \u2014 same window, bill numbers continue');
+    renderMeatAdmin();
+  }catch(e){showToast('Could not save: '+(e.message||e));}
+}
+async function mtReopenWindow(wid){
+  const cv=document.getElementById('mt-closes').value, ov=document.getElementById('mt-opens').value;
+  const closesAt=cv?new Date(cv).getTime():0, opensAt=ov?new Date(ov).getTime():0;
+  if(!closesAt||closesAt<=Date.now()){showToast('Pick a new closing time in the future at the top, then reopen');window.scrollTo({top:0,behavior:'smooth'});document.getElementById('mt-closes').focus();return;}
+  if(opensAt&&opensAt>=closesAt){showToast('Opening time must be before closing time');return;}
+  const curLive=mtState.open&&(!mtState.closesAt||Date.now()<mtState.closesAt);
+  const msg=curLive
+    ?'A meat pre-order window is open right now. Reopening this earlier window will close that one and make this window the active one. Continue?'
+    :'Reopen this earlier meat window? Meat categories will show on the store again and new orders will join this window.';
+  if(!confirm(msg))return;
+  const data={open:true,opensAt,closesAt,windowId:wid};
+  try{
+    const{db,doc,setDoc}=window._fb;
+    await setDoc(doc(db,'settings','meat'),data,{merge:true});
+    mtState={...mtState,...data};
+    showToast('Earlier meat window reopened \u2014 its orders and bill numbers continue');
+    renderMeatAdmin();
+  }catch(e){showToast('Could not save: '+(e.message||e));}
+}
 async function mtClose(){
   if(!confirm('Close meat pre-ordering now? Meat will be hidden from customers.'))return;
   try{const{db,doc,setDoc}=window._fb;await setDoc(doc(db,'settings','meat'),{open:false},{merge:true});mtState.open=false;showToast('Meat pre-ordering closed');renderMeatAdmin();}
   catch(e){showToast('Could not save: '+(e.message||e));}
 }
-async function mtSaveTabs(){
-  const g=(k,f)=>(document.getElementById('mt-'+k+'-'+f).value||'').trim();
-  const data={daily:{name:g('daily','name'),sub:g('daily','sub')},meat:{name:g('meat','name'),sub:g('meat','sub')}};
-  try{const{db,doc,setDoc}=window._fb;await setDoc(doc(db,'settings','tabs'),data);showToast('Store tabs saved');}
-  catch(e){showToast('Could not save: '+(e.message||e));}
+function _mtAllOrders(){
+  return (allOrders||[]).filter(o=>o.meatPreorder&&mtState.windowId&&o.meatWindowId===mtState.windowId);
 }
 function _mtOrders(){
-  return (allOrders||[]).filter(o=>o.meatPreorder&&mtState.windowId&&o.meatWindowId===mtState.windowId&&String(o.status||'').toLowerCase()!=='cancelled');
+  return _mtAllOrders().filter(o=>String(o.status||'').toLowerCase()!=='cancelled');
+}
+function _mtMeatItems(o){return (o.items||[]).filter(i=>i.meat);}
+function _mtOrderText(o){
+  const its=_mtMeatItems(o);
+  const lines=its.map(i=>i.name+(i.unit?' ('+i.unit+')':'')+' x'+i.qty+' = ₹'+((Number(i.price)||0)*(Number(i.qty)||0)).toLocaleString('en-IN'));
+  const total=its.reduce((n,i)=>n+(Number(i.price)||0)*(Number(i.qty)||0),0);
+  return ['Meat order'+(o.billNo?' · Bill M-'+o.billNo:''),'Name: '+(o.name||''),'Phone: '+(o.phone||''),...lines,'Total: ₹'+total.toLocaleString('en-IN')].join('\n');
+}
+function mtCopyOrder(fid){
+  const o=(allOrders||[]).find(x=>x.firestoreId===fid);if(!o)return;
+  const txt=_mtOrderText(o);
+  const done=()=>showToast('Meat order copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>{prompt('Copy:',txt);});
+  else prompt('Copy:',txt);
 }
 function _mtAgg(){
   const agg={};
@@ -7441,10 +7550,56 @@ function _mtAgg(){
   }));
   return Object.values(agg).sort((x,y)=>String(x.name).localeCompare(String(y.name)));
 }
+function _mtOrderRow(o){
+      const cancelled=String(o.status||'').toLowerCase()==='cancelled';
+      const mt=_mtMeatItems(o).reduce((n,i)=>n+(Number(i.price)||0)*(Number(i.qty)||0),0);
+      return `<div style="padding:10px 0;border-top:1px solid #f3f4f6;font-size:12px;${cancelled?'opacity:.55;':''}">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div><span class="badge" style="background:#fee2e2;color:#b91c1c;margin-right:6px;">${o.billNo?'Bill M-'+o.billNo:'Bill —'}</span><b>${_poEsc(o.name)}</b> · ${_poEsc(o.phone)} · ₹${mt.toLocaleString('en-IN')}</div>
+          <select onchange="updateOrderStatus('${o.firestoreId}',this.value)" style="padding:5px 6px;border:1px solid #e5e7eb;border-radius:7px;font-size:11px;font-weight:700;background:white;">${ALL_STATUSES.map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${adminDisplayStatus(st)}</option>`).join('')}</select>
+        </div>
+        <div style="color:#6b7280;margin:4px 0 6px;">${_mtMeatItems(o).map(i=>_poEsc(i.name)+(i.unit?' ('+_poEsc(i.unit)+')':'')+' x'+i.qty).join(', ')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="openOrderBill('${o.firestoreId}')" class="btn" style="padding:5px 10px;background:#e2f0e6;color:#1a5c2a;border:none;border-radius:7px;font-size:11px;font-weight:700;">Bill</button>
+          <button onclick="mtCopyOrder('${o.firestoreId}')" class="btn" style="padding:5px 10px;background:#eff6ff;color:#1d4ed8;border:none;border-radius:7px;font-size:11px;font-weight:700;">Copy</button>
+        </div>
+      </div>`;
+}
+
+var _mtOpenWin={};
+function _mtWinStart(wid,list){
+  const n=parseInt(String(wid).replace(/\D/g,''),10);
+  if(n>1e12)return new Date(n);
+  return list.reduce((m,o)=>(!m||o.dateObj<m)?o.dateObj:m,null)||new Date(0);
+}
+function renderMeatPrev(){
+  const el=document.getElementById('mt-prev');if(!el)return;
+  const prev=(allOrders||[]).filter(o=>o.meatPreorder&&o.meatWindowId&&o.meatWindowId!==mtState.windowId&&String(o.status||'').toLowerCase()!=='cancelled');
+  const cancelledAll=(allOrders||[]).filter(o=>o.meatPreorder&&o.meatWindowId&&String(o.status||'').toLowerCase()==='cancelled');
+  const canHtml=`<details ${_mtOpenWin['__cancelled']?'open':''} ontoggle="_mtOpenWin['__cancelled']=this.open" style="border:1px solid #e5b4b4;margin-top:12px;background:#fff;">
+      <summary style="cursor:pointer;padding:10px 12px;font-size:13px;font-weight:700;background:#fdf2f2;color:#b91c1c;">Cancelled orders <span style="font-weight:500;color:#6b7280;">· ${cancelledAll.length}</span></summary>
+      <div style="padding:0 12px;">${cancelledAll.length?cancelledAll.slice().sort((x,y)=>y.dateObj-x.dateObj).map(_mtOrderRow).join(''):'<div style="padding:10px 0;font-size:12px;color:#9ca3af;">No cancelled orders.</div>'}</div>
+    </details>`;
+  if(!prev.length){el.innerHTML='<div style="font-size:12px;color:#9ca3af;">No orders from previous windows.</div>'+canHtml;return;}
+  const by={};prev.forEach(o=>{(by[o.meatWindowId]=by[o.meatWindowId]||[]).push(o);});
+  const wins=Object.keys(by).map(w=>({w,list:by[w],start:_mtWinStart(w,by[w])})).sort((x,y)=>y.start-x.start);
+  el.innerHTML=wins.map(({w,list,start})=>{
+    const tot=list.reduce((n,o)=>n+_mtMeatItems(o).reduce((m,i)=>m+(Number(i.price)||0)*(Number(i.qty)||0),0),0);
+    const rows=list.slice().sort((x,y)=>(x.billNo||1e9)-(y.billNo||1e9)||x.dateObj-y.dateObj);
+    return `<details ${_mtOpenWin[w]?'open':''} ontoggle="_mtOpenWin['${w}']=this.open" style="border:1px solid #cfd8d2;margin-bottom:8px;background:#fff;">
+      <summary style="cursor:pointer;padding:10px 12px;font-size:13px;font-weight:700;background:#f1f5f2;">Window of ${start.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} <span style="font-weight:500;color:#6b7280;">· ${list.length} order${list.length!==1?'s':''} · ₹${tot.toLocaleString('en-IN')}</span></summary>
+      <div style="padding:0 12px;"><div style="padding:10px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button onclick="mtReopenWindow('${w}')" class="btn" style="padding:7px 14px;background:#dbeafe;color:#1d4ed8;border:none;border-radius:8px;font-size:12px;font-weight:700;">Reopen this window</button><span style="font-size:11px;color:#6b7280;">Set a future <b>Closes at</b> time at the top first. Orders and bill numbers continue from where this window left off.</span></div>${rows.map(_mtOrderRow).join('')}</div>
+    </details>`;}).join('')+canHtml;
+}
 function renderMeatAdmin(){
   const st=_mtStatus(), badge=document.getElementById('mt-status');
   if(!badge)return;
   badge.textContent=st.t;badge.style.background=st.bg;badge.style.color=st.c;
+  const _mtEnded=!mtState.open||(mtState.closesAt&&Date.now()>=mtState.closesAt);
+  const _mtCanReopen=!!(_mtEnded&&mtState.windowId);
+  const _rb=document.getElementById('mt-reopen-btn'),_rh=document.getElementById('mt-reopen-hint');
+  if(_rb)_rb.style.display=_mtCanReopen?'':'none';
+  if(_rh)_rh.style.display=_mtCanReopen?'':'none';
   const orders=_mtOrders(), rows=_mtAgg();
   const total=orders.reduce((n,o)=>n+(Number(o.total)||0),0);
   document.getElementById('mt-summary').innerHTML=
@@ -7455,9 +7610,11 @@ function renderMeatAdmin(){
     ?`<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;color:#6b7280;"><th style="padding:6px 4px;">Item</th><th>Qty</th><th style="text-align:right;">Amount</th></tr></thead><tbody>`+
       rows.map(r=>`<tr style="border-top:1px solid #f3f4f6;"><td style="padding:7px 4px;font-weight:700;">${_poEsc(r.name)}${r.unit?` <span style="color:#9ca3af;font-weight:500;">(${_poEsc(r.unit)})</span>`:''}</td><td>${r.qty}</td><td style="text-align:right;">₹${r.amount.toLocaleString('en-IN')}</td></tr>`).join('')+`</tbody></table>`
     :'<div style="padding:12px;font-size:12px;color:#9ca3af;">No meat orders in this window yet.</div>';
-  document.getElementById('mt-orders').innerHTML=orders.length
-    ?orders.map(o=>`<div style="padding:8px 0;border-top:1px solid #f3f4f6;font-size:12px;"><b>${_poEsc(o.name)}</b> · ${_poEsc(o.phone)} · ${_poEsc(o.status)} · ₹${Number(o.total||0).toLocaleString('en-IN')}<div style="color:#6b7280;margin-top:2px;">${(o.items||[]).filter(i=>i.meat).map(i=>_poEsc(i.name)+' x'+i.qty).join(', ')}</div></div>`).join('')
+  const allW=_mtOrders().slice().sort((x,y)=>(x.billNo||1e9)-(y.billNo||1e9)||x.dateObj-y.dateObj);
+  document.getElementById('mt-orders').innerHTML=allW.length
+    ?allW.map(_mtOrderRow).join('')
     :'<div style="font-size:12px;color:#9ca3af;">No orders yet.</div>';
+  renderMeatPrev();
 }
 
 // ── Meat orders PDF — same light-blue layout as the packing items list ──
@@ -7951,7 +8108,7 @@ function getOrderBillData(o){
   const other=Math.round((total-(subtotal-discount)-gst)*100)/100; // delivery / handling / rounding, if any
   return{
     store:{name:g('s-store-name')||'Santhom Stores',phone:g('s-phone'),hours:g('s-delivery-time')},
-    billNo:'BILL-'+(o.orderId||String(o.firestoreId||'').substring(0,8)),
+    billNo:o.billNo?('BILL-'+fmtBillNo(o)):'BILL-'+(o.orderId||String(o.firestoreId||'').substring(0,8)),
     orderId:o.orderId||'',date:o.date||'',time:o.time||'',
     name:o.name||'Customer',phone:o.phone||'',
     pickup:o.pickupLocation||'Store Counter',
@@ -8764,6 +8921,79 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 }
+</script>
+
+<script>
+// ─── BILL NUMBERS: daily bills restart at 1 every Monday 12:00 AM (Mon-Sun week); meat bills restart at 1 every pre-order window ───
+function _bnWeekKey(d){
+  d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function _bnField(series,key){return (series==='meat'?'m_':'d_')+String(key).replace(/[^A-Za-z0-9_-]/g,'');}
+function fmtBillNo(o){return (o&&o.billNo)?((o.billSeries==='meat'?'M-':'')+o.billNo):'';}
+function isMeatOnlyOrder(o){const it=(o&&o.items)||[];return !!(o&&o.meatPreorder&&it.length&&it.every(i=>i.meat));}
+let _bnBusy=false;
+async function _bnAssign(o){
+  const{db,doc,runTransaction}=window._fb;
+  const meat=isMeatOnlyOrder(o);
+  const key=meat?o.meatWindowId:_bnWeekKey(o.dateObj);
+  const oRef=doc(db,'orders',o.firestoreId), cRef=doc(db,'settings','billCounters');
+  const n=await runTransaction(db,async(txn)=>{
+    const oSnap=await txn.get(oRef), cSnap=await txn.get(cRef);
+    if(!oSnap.exists())return 0;
+    if(oSnap.data().billNo)return oSnap.data().billNo;
+    const f=_bnField(meat?'meat':'daily',key), cd=cSnap.exists()?cSnap.data():{};
+    const next=(Number(cd[f])||0)+1;
+    txn.set(cRef,{[f]:next},{merge:true});
+    txn.update(oRef,{billNo:next,billSeries:meat?'meat':'daily',billKey:key});
+    return next;
+  });
+  if(n){o.billNo=n;o.billSeries=meat?'meat':'daily';o.billKey=key;}
+}
+// Online (customer) orders get their number the first time an admin screen sees them, in the order they were placed.
+async function ensureBillNumbers(){
+  if(_bnBusy||!window._fb||!window._fb.runTransaction)return;
+  _bnBusy=true;
+  try{
+    for(let pass=0;pass<3;pass++){
+      const cut=new Date(_bnWeekKey(new Date())+'T00:00:00');cut.setDate(cut.getDate()-7);
+      const meatCut=Date.now()-21*864e5;
+      const todo=(allOrders||[]).filter(o=>!o.billNo&&o.firestoreId&&o.createdAt&&o.dateObj&&o.dateObj.getTime()>0&&o.billType!=='invoice'&&
+        (isMeatOnlyOrder(o)?(o.meatWindowId&&o.dateObj.getTime()>=meatCut):o.dateObj>=cut))
+        .sort((x,y)=>x.dateObj-y.dateObj);
+      if(!todo.length)break;
+      for(const o of todo)await _bnAssign(o);
+      if(currentPage==='orders')renderOrdersTable();
+      if(currentPage==='meat')renderMeatAdmin();
+    }
+  }catch(e){console.warn('ensureBillNumbers:',e);}
+  finally{_bnBusy=false;}
+}
+
+// ─── ENTER SAVES: pressing Enter in any admin edit field clicks that form's Save/Update button ───
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter'||ev.defaultPrevented||ev.isComposing||ev.shiftKey||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const t=ev.target;
+  if(!t||!t.tagName)return;
+  const tag=t.tagName;
+  if(tag==='TEXTAREA'||tag==='BUTTON'||tag==='A'||(t.isContentEditable))return;
+  if(tag!=='INPUT'&&tag!=='SELECT')return;
+  const ty=(t.type||'').toLowerCase();
+  if(['checkbox','radio','file','button','submit','range','color','search'].includes(ty))return;
+  if(/search|chat|login/i.test((t.id||'')+' '+(t.placeholder||'')))return;
+  if(t.closest&&t.closest('#page-billing')&&!/^inv-item-/.test(t.id||''))return; // never save/print a bill by accident from the billing screen
+  const SAVE=/(save|submit|mtStart|poSave|addNewAdmin|addManualBillItem|epoAddCustomItem)/i;
+  const SKIP=/(saveBill|printBill|open|close|cancel|delete|remove|print|copy|share|reset|clear|logout|updateBillQty|woptQuick|addToBill|epoAddProduct|epoAddPreorderProduct)/i;
+  const vis=b=>b.offsetParent!==null&&!b.disabled;
+  let node=t.parentElement;
+  while(node&&node!==document.body){
+    const btns=[...node.querySelectorAll('button[onclick]')].filter(b=>{const oc=b.getAttribute('onclick')||'';return SAVE.test(oc)&&!SKIP.test(oc)&&vis(b);});
+    if(btns.length){ev.preventDefault();btns[0].click();return;}
+    if(node.classList&&(node.classList.contains('modal-box')||node.classList.contains('page-content')))break;
+    node=node.parentElement;
+  }
+},false);
 </script>
 </body>
 </html>
