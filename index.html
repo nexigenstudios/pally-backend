@@ -488,6 +488,50 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   #orders-tbody td[data-label="Action"] .tdv button{min-height:34px !important;padding:4px 10px !important;font-size:11px !important;margin:0 !important;white-space:nowrap;}
   #orders-tbody td[data-label="Action"] .tdv button .material-symbols-outlined{font-size:14px !important;}
 }
+
+/* ===== ALL PAGES MOBILE FIT (v9) — stock, products, categories, pre-order, meat, purchases, hostels, customers, promos, analytics, cms, settings ===== */
+@media(max-width:768px){
+  .page-content{overflow-x:hidden;}
+  /* header rows: title on top, action buttons share the next line(s) equally */
+  .page-content > div[style*="justify-content:space-between"]{align-items:stretch !important;gap:8px !important;}
+  .page-content > div[style*="justify-content:space-between"] > div[style*="display:flex"]{width:100%;flex-wrap:wrap;gap:6px !important;}
+  .page-content > div[style*="justify-content:space-between"] button,
+  .page-content > div[style*="justify-content:space-between"] > div[style*="display:flex"] > button{flex:1 1 calc(50% - 4px) !important;min-width:0;min-height:44px;display:inline-flex !important;align-items:center;justify-content:center;gap:5px;white-space:normal;text-align:center;line-height:1.2;padding:8px 10px !important;}
+  .page-content > div[style*="justify-content:space-between"] > div[style*="display:flex"] select{flex:1 1 100%;min-width:0;width:100% !important;}
+  /* search / filter rows */
+  .page-content div[style*="position:relative"][style*="flex:1"]{flex:1 1 100% !important;min-width:0 !important;}
+  .page-content > div[style*="flex-wrap:wrap"] > select,
+  .page-content > div[style*="flex-wrap:wrap"] > input[type=date]{flex:1 1 calc(50% - 4px);min-width:0 !important;width:auto !important;min-height:44px;}
+  #stock-filter,#stock-search{min-height:44px;}
+  /* stat summary cards: always 2 per row */
+  .page-content > div[style*="repeat(auto-fit,minmax(140px"],
+  .page-content > div[style*="repeat(auto-fit,minmax(160px"]{grid-template-columns:1fr 1fr !important;gap:8px !important;}
+  /* wide auto-fit grids: single or double column, never overflow */
+  .page-content div[style*="minmax(200px,1fr)"],.page-content div[style*="minmax(180px,1fr)"]{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important;}
+  .page-content div[style*="minmax(min(280px,100%),1fr)"],.page-content div[style*="minmax(min(320px,100%),1fr)"]{grid-template-columns:1fr !important;}
+  /* chip rows wrap tidily */
+  #po-summary,#po-orders{min-width:0;}
+  .page-content select.input-f,.page-content input.input-f{max-width:100%;}
+  /* TABLES -> COMPACT 2-COLUMN CARDS (products, stock, purchases, customers, workers, hostels, promos, meat ...) */
+  table.data-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:0;padding:8px 10px !important;}
+  table.data-table tbody tr > td{display:flex !important;flex-direction:column;align-items:flex-start !important;justify-content:flex-start !important;text-align:left !important;gap:1px;padding:5px 0 !important;border-bottom:0 !important;min-width:0;overflow-wrap:break-word !important;word-break:normal !important;}
+  table.data-table tbody tr > td::before{display:block !important;margin:0;font-size:10px;line-height:1.2;}
+  table.data-table tbody tr > td[data-label=""]::before{display:none !important;}
+  table.data-table tbody tr > td:first-child,table.data-table tbody tr > td:last-child,table.data-table tbody tr > td[colspan]{grid-column:1 / -1;}
+  table.data-table tbody tr > td:first-child{border-bottom:1px solid #eef0f3 !important;padding-bottom:7px !important;margin-bottom:3px;}
+  table.data-table tbody tr > td:last-child{padding-top:7px !important;border-top:1px solid #eef0f3 !important;margin-top:3px;}
+  table.data-table tbody tr > td:last-child .tdv{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+  table.data-table tbody tr > td:last-child .tdv > button,table.data-table tbody tr > td:last-child .tdv > a{flex:1 1 auto;min-height:38px;}
+  table.data-table td select{max-width:100%;width:100%;min-width:0 !important;}
+  table.data-table td img{max-width:44px;height:auto;}
+  table.data-table td .tdv{width:100%;min-width:0;}
+  table.data-table td input{max-width:100%;min-width:0;}
+}
+@media(max-width:360px){
+  table.data-table tbody tr{grid-template-columns:1fr;}
+  .page-content > div[style*="justify-content:space-between"] button,
+  .page-content > div[style*="justify-content:space-between"] > div[style*="display:flex"] > button{flex:1 1 100% !important;}
+}
 </style>
 <style id="admin-flat-theme">
 /* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
