@@ -849,11 +849,16 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   </div>
   <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <div style="font-size:15px;font-weight:800;">Meat orders in this window</div>
+      <div style="font-size:15px;font-weight:800;" id="mt-orders-title">Meat orders in this window</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="mtOpenEarlier()" id="mt-earlier-btn" class="btn" style="display:none;align-items:center;gap:5px;padding:8px 14px;background:#eff6ff;color:#1d4ed8;border:none;border-radius:8px;font-size:12px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:15px;">history</span>View earlier orders</button>
         <button onclick="mtPrintOrders()" class="btn" style="display:flex;align-items:center;gap:5px;padding:8px 14px;background:#1a5c2a;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:15px;">print</span>Print orders</button>
         <button onclick="mtCopy()" class="btn" style="padding:8px 14px;background:#2d8a45;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;">Copy for supplier</button>
       </div>
+    </div>
+    <div id="mt-window-pick" style="display:none;margin-bottom:12px;padding:10px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;">
+      <label class="lbl">Meat pre-order window</label>
+      <select id="mt-window-sel" class="input-f" onchange="mtPickWindow(this.value)"></select>
     </div>
     <div id="mt-summary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
     <div id="mt-list"></div>
@@ -7430,13 +7435,14 @@ async function mtStart(){
     const{db,doc,setDoc}=window._fb;
     await setDoc(doc(db,'settings','meat'),data,{merge:true});
     mtState={...mtState,...data};
+    if(data.windowId)_mtViewWid=null;
     showToast(data.windowId?'New meat pre-order window started':'Meat pre-order times updated');
     renderMeatAdmin();
   }catch(e){showToast('Could not save: '+(e.message||e));}
 }
 async function mtClose(){
   if(!confirm('Close meat pre-ordering now? Meat will be hidden from customers.'))return;
-  try{const{db,doc,setDoc}=window._fb;await setDoc(doc(db,'settings','meat'),{open:false},{merge:true});mtState.open=false;showToast('Meat pre-ordering closed');renderMeatAdmin();}
+  try{const{db,doc,setDoc}=window._fb;await setDoc(doc(db,'settings','meat'),{open:false},{merge:true});mtState.open=false;showToast('Meat pre-ordering closed');renderMeatAdmin();if(_mtPastWindows().length){_mtViewWid=null;renderMeatAdmin();if(confirm('Meat pre-ordering is closed.\n\nView earlier meat orders?'))mtOpenEarlier();}}
   catch(e){showToast('Could not save: '+(e.message||e));}
 }
 async function mtSaveTabs(){
@@ -7445,8 +7451,30 @@ async function mtSaveTabs(){
   try{const{db,doc,setDoc}=window._fb;await setDoc(doc(db,'settings','tabs'),data);showToast('Store tabs saved');}
   catch(e){showToast('Could not save: '+(e.message||e));}
 }
+let _mtViewWid=null;      // null = current window, otherwise an earlier window id
+function _mtWid(){return _mtViewWid||mtState.windowId;}
+function _mtWinLabel(wid){const ms=Number(String(wid).replace(/\D/g,''));return ms>1e12?new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):String(wid);}
 function _mtOrders(){
-  return (allOrders||[]).filter(o=>o.meatPreorder&&mtState.windowId&&o.meatWindowId===mtState.windowId&&String(o.status||'').toLowerCase()!=='cancelled');
+  const wid=_mtWid();
+  return (allOrders||[]).filter(o=>o.meatPreorder&&wid&&o.meatWindowId===wid&&String(o.status||'').toLowerCase()!=='cancelled');
+}
+// earlier windows = every other meat window that has orders, newest first
+function _mtPastWindows(){
+  const g={};
+  (allOrders||[]).forEach(o=>{
+    if(!o.meatPreorder||!o.meatWindowId||o.meatWindowId===mtState.windowId||String(o.status||'').toLowerCase()==='cancelled')return;
+    const r=g[o.meatWindowId]=g[o.meatWindowId]||{wid:o.meatWindowId,n:0,total:0};
+    r.n++;r.total+=Number(o.total)||0;
+  });
+  return Object.values(g).sort((a,b)=>String(b.wid).localeCompare(String(a.wid)));
+}
+function mtPickWindow(v){_mtViewWid=v||null;renderMeatAdmin();}
+function mtOpenEarlier(){
+  const past=_mtPastWindows();
+  if(!past.length){showToast('No earlier meat orders yet');return;}
+  if(!_mtViewWid)_mtViewWid=past[0].wid;
+  renderMeatAdmin();
+  const el=document.getElementById('mt-window-pick');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function _mtAgg(){
   const agg={};
@@ -7461,6 +7489,18 @@ function renderMeatAdmin(){
   const st=_mtStatus(), badge=document.getElementById('mt-status');
   if(!badge)return;
   badge.textContent=st.t;badge.style.background=st.bg;badge.style.color=st.c;
+  const past=_mtPastWindows();
+  if(_mtViewWid&&!past.some(p=>p.wid===_mtViewWid))_mtViewWid=null;
+  const pick=document.getElementById('mt-window-pick'),sel=document.getElementById('mt-window-sel'),eb=document.getElementById('mt-earlier-btn');
+  if(pick&&sel){
+    pick.style.display=(past.length&&_mtViewWid)?'block':'none';
+    if(eb)eb.style.display=(past.length&&!_mtViewWid)?'flex':'none';
+    sel.innerHTML='<option value="">Current window'+(mtState.windowId?' ('+_mtWinLabel(mtState.windowId)+')':'')+'</option>'+
+      past.map(p=>`<option value="${_poEsc(p.wid)}"${p.wid===_mtViewWid?' selected':''}>${_mtWinLabel(p.wid)} · ${p.n} order${p.n!==1?'s':''} · ₹${p.total.toLocaleString('en-IN')}</option>`).join('');
+    sel.value=_mtViewWid||'';
+  }
+  const tt=document.getElementById('mt-orders-title');
+  if(tt)tt.textContent=_mtViewWid?'Earlier meat orders — '+_mtWinLabel(_mtViewWid):'Meat orders in this window';
   const orders=_mtOrders(), rows=_mtAgg();
   const total=orders.reduce((n,o)=>n+(Number(o.total)||0),0);
   document.getElementById('mt-summary').innerHTML=
@@ -7470,7 +7510,7 @@ function renderMeatAdmin(){
   document.getElementById('mt-list').innerHTML=rows.length
     ?`<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;color:#6b7280;"><th style="padding:6px 4px;">Item</th><th>Qty</th><th style="text-align:right;">Amount</th></tr></thead><tbody>`+
       rows.map(r=>`<tr style="border-top:1px solid #f3f4f6;"><td style="padding:7px 4px;font-weight:700;">${_poEsc(r.name)}${r.unit?` <span style="color:#9ca3af;font-weight:500;">(${_poEsc(r.unit)})</span>`:''}</td><td>${r.qty}</td><td style="text-align:right;">₹${r.amount.toLocaleString('en-IN')}</td></tr>`).join('')+`</tbody></table>`
-    :'<div style="padding:12px;font-size:12px;color:#9ca3af;">No meat orders in this window yet.</div>';
+    :'<div style="padding:12px;font-size:12px;color:#9ca3af;">No meat orders in this window.</div>';
   document.getElementById('mt-orders').innerHTML=orders.length
     ?orders.map(o=>`<div style="padding:8px 0;border-top:1px solid #f3f4f6;font-size:12px;"><b>${_poEsc(o.name)}</b> · ${_poEsc(o.phone)} · ${_poEsc(o.status)} · ₹${Number(o.total||0).toLocaleString('en-IN')}<div style="color:#6b7280;margin-top:2px;">${(o.items||[]).filter(i=>i.meat).map(i=>_poEsc(i.name)+' x'+i.qty).join(', ')}</div></div>`).join('')
     :'<div style="font-size:12px;color:#9ca3af;">No orders yet.</div>';
@@ -7597,7 +7637,7 @@ async function mtPrintOrders(){
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
     doc.setProperties({title:'Meat Orders',author:_pdfStoreInfo().name});
     _buildMeatOrdersPDF(doc,orders);
-    doc.save('meat-orders-'+new Date().toISOString().slice(0,10)+'.pdf');
+    doc.save('meat-orders-'+(_mtViewWid?String(_mtViewWid).replace(/[^\w-]/g,''):new Date().toISOString().slice(0,10))+'.pdf');
     showToast('PDF downloaded');
   }catch(e){
     console.error(e);
@@ -7608,7 +7648,7 @@ async function mtPrintOrders(){
 function mtCopy(){
   const rows=_mtAgg();
   if(!rows.length){showToast('Nothing to copy');return;}
-  const txt='Meat pre-order list\n'+rows.map(r=>`${r.name}${r.unit?' ('+r.unit+')':''}: ${r.qty}`).join('\n');
+  const txt='Meat pre-order list'+(_mtViewWid?' ('+_mtWinLabel(_mtViewWid)+')':'')+'\n'+rows.map(r=>`${r.name}${r.unit?' ('+r.unit+')':''}: ${r.qty}`).join('\n');
   navigator.clipboard.writeText(txt).then(()=>showToast('Copied'),()=>showToast('Copy failed'));
 }
 
@@ -8865,6 +8905,50 @@ function labelTableCells(){
     run();
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script>
+// ─── ENTER = SAVE (all admin edit dialogs & settings) ───────────────────────────
+// Press Enter in any text/number/date field and the matching Save button is clicked.
+// Textareas keep Enter for new lines; search boxes, login and chat keep their own behaviour.
+(function(){
+  const MODAL_SAVE={
+    'category-modal':'saveCategory','product-modal':'saveProduct','purchase-modal':'savePurchase',
+    'stock-update-modal':'saveStockUpdate','selling-price-modal':'saveSellingPrice','worker-modal':'saveWorker',
+    'bulk-assign-modal':'runBulkAssignProducts','bulk-assign-workers-modal':'runBulkAssignWorkers',
+    'hostel-modal':'saveHostel','pickuppoint-modal':'savePickupPoint','banner-modal':'saveBanner',
+    'faq-modal':'saveFaq','blog-modal':'saveBlog','promo-modal':'savePromo','edit-pos-modal':'saveEditPosOrder'
+  };
+  // inputs that have their own "add" button next to them
+  const ADD_ROW={'epo-custom-name':'epoAddCustomItem','epo-custom-qty':'epoAddCustomItem','epo-custom-price':'epoAddCustomItem',
+    'inv-item-name':'addManualBillItem','inv-item-qty':'addManualBillItem','inv-item-price':'addManualBillItem'};
+  const PAGE_SAVE=/^(save|mtStart|mtSaveTabs|changeMyPassword|addNewAdmin|poSave)/;
+  const BAD_TYPE=/^(button|checkbox|radio|file|submit|reset|range|color|image|hidden|search)$/i;
+  const vis=b=>b&&!b.disabled&&b.offsetParent!==null;
+  const findBtn=(root,fn)=>[...root.querySelectorAll('button[onclick]')].find(b=>(b.getAttribute('onclick')||'').startsWith(fn+'(')&&vis(b));
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+    const t=e.target;
+    if(!t||t.tagName!=='INPUT'||BAD_TYPE.test(t.type||'text'))return;
+    if(/search|login|chat/i.test(t.id||''))return;
+    let btn=null;
+    if(ADD_ROW[t.id]){btn=findBtn(document,ADD_ROW[t.id]);}
+    else{
+      const modal=t.closest('.modal-bd');
+      if(modal){ const fn=MODAL_SAVE[modal.id]; if(fn)btn=findBtn(modal,fn); }
+      else{
+        if(t.closest('#page-billing,#bill-mobile-bar'))return;      // billing: never create a bill by accident
+        // nearest section that has a save button
+        let el=t.parentElement;
+        while(el&&!btn&&el!==document.body){
+          btn=[...el.querySelectorAll('button[onclick]')].find(b=>PAGE_SAVE.test(b.getAttribute('onclick')||'')&&vis(b))||null;
+          if(el.classList&&el.classList.contains('page-content'))break;
+          el=el.parentElement;
+        }
+      }
+    }
+    if(btn){e.preventDefault();btn.click();}
+  });
 })();
 </script>
 <script>
