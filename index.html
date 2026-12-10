@@ -3816,7 +3816,7 @@ function dlvRender(){
 
   // delivered today
   const today=new Date().toLocaleDateString('en-IN');
-  const dl=(allOrders||[]).filter(o=>o.deliveredBy&&o.deliveredAt?.toDate&&o.deliveredAt.toDate().toLocaleDateString('en-IN')===today)
+  const dl=(allOrders||[]).filter(o=>o.status==='Delivered'&&o.deliveredBy&&o.deliveredAt?.toDate&&o.deliveredAt.toDate().toLocaleDateString('en-IN')===today)
     .sort((a,b)=>b.deliveredAt.toDate()-a.deliveredAt.toDate());
   document.getElementById('dlv-done').innerHTML=dl.length?dl.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:12px;flex-wrap:wrap;">
       <div><b>${dlvEsc(o.name||'Customer')}</b> <span style="color:#6b7280;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</span></div>
