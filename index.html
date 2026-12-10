@@ -673,6 +673,7 @@ body{background:#eef1ef;color:#1f2937;}
       <div class="nav-item" onclick="navAdmin('promos')" id="nav-promos" data-page="promos"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_offer</span><span class="nav-label">Promo Codes</span></div>
       <div class="nav-item" onclick="navAdmin('campaigns')" id="nav-campaigns" data-page="campaigns"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">campaign</span><span class="nav-label">Campaigns</span></div>
       <div class="nav-item" onclick="navAdmin('delivery')" id="nav-delivery" data-page="delivery"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_shipping</span><span class="nav-label">Delivery</span></div>
+      <div class="nav-item" onclick="navAdmin('packing')" id="nav-packing" data-page="packing"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">package_2</span><span class="nav-label">Packing</span></div>
       <div class="nav-item" onclick="navAdmin('chats')" id="nav-chats" data-page="chats"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">support_agent</span><span class="nav-label">Support Chats</span><span class="badge-count nav-label" id="chat-unread-badge" style="margin-left:auto;background:#dc2626;color:white;font-size:10px;border-radius:999px;padding:1px 7px;display:none;">0</span></div>
       <div style="margin:8px 16px;height:1px;background:#e5e7eb;"></div>
       <p class="nav-label" style="padding:4px 22px;font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.08em;text-transform:uppercase;">Content</p>
@@ -1175,6 +1176,7 @@ body{background:#eef1ef;color:#1f2937;}
 <!-- ===== PICKUP POINTS ===== -->
 <!-- ===== DELIVERY ===== -->
 <div class="page-content" id="page-delivery">
+  <div id="dlv-modes"></div>
   <!-- Delivery logins -->
   <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
@@ -1200,6 +1202,35 @@ body{background:#eef1ef;color:#1f2937;}
   <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
     <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Delivered Today</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Marked delivered from the Delivery app</div></div>
     <div id="dlv-done"></div>
+  </div>
+</div>
+
+<!-- ===== PACKING ===== -->
+<div class="page-content" id="page-packing">
+  <div id="pk-modes"></div>
+  <div id="pk-access"></div>
+
+  <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+    <span class="material-symbols-outlined ms" style="font-size:18px;">info</span>
+    <span>Packing uses the same app logins as Delivery. Create or manage logins under <a href="#" onclick="navAdmin('delivery');return false;" style="color:#9a3412;font-weight:800;">Delivery</a>.</span>
+  </div>
+
+  <!-- Orders shown in the packing panel -->
+  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div><div style="font-size:14px;font-weight:800;">Orders in Packing Panel</div><div id="pk-count" style="font-size:11px;color:#9ca3af;margin-top:2px;"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="pkSetAll(true)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility_off</span>Hide All Orders</button>
+        <button onclick="pkSetAll(false)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#ffedd5;color:#9a3412;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility</span>Show All</button>
+      </div>
+    </div>
+    <div id="pk-orders"></div>
+  </div>
+
+  <!-- Packed today by the app -->
+  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
+    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Packed Today</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Marked packed from the app</div></div>
+    <div id="pk-done"></div>
   </div>
 </div>
 
@@ -2613,6 +2644,7 @@ async function adminLogin(){
 
 async function adminLogout(){
   const{auth,signOut}=window._fb;
+  if(_appModesUnsub){try{_appModesUnsub();}catch(_){}_appModesUnsub=null;_appModes=null;}
   await signOut(auth);
   showToast('Signed out');
 }
@@ -2654,6 +2686,7 @@ function subscribeOrders(){
     refreshDashboard();
     if(currentPage==='orders'){renderOrdersTable();renderOrderChips();}
     if(currentPage==='delivery')dlvRender();
+    if(currentPage==='packing')pkRender();
     if(currentPage==='analytics')renderAnalytics();
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
@@ -2701,6 +2734,7 @@ async function loadWorkers(){
     allWorkers=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(currentPage==='workers')renderWorkers();
     if(currentPage==='delivery')dlvRender();
+    if(currentPage==='packing')pkRender();
     renderWorkerRoleChips();
     if(currentPage==='settings' && rdCurrentHostelId)renderReceptionAssignment(rdCurrentHostelId);
   }catch(e){console.error('loadWorkers:',e);}
@@ -3756,9 +3790,16 @@ function dlvOrders(){return (allOrders||[]).filter(o=>DLV_STATUSES.includes(o.st
 function dlvRender(){
   const wEl=document.getElementById('dlv-workers');
   if(!wEl)return;
+  renderAppModes();
   // logins
   const ws=(allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');
-  wEl.innerHTML=ws.length?ws.map(w=>{
+  const prodBar=ws.length?`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#f9fafb;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div style="font-size:11px;color:#6b7280;font-weight:600;">Delivery screen hides products unless <b>Products in delivery</b> is On for that person.</div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="dlvAccessAll('showProductsInDelivery',true)" class="btn" style="padding:6px 10px;background:#dcfce7;color:#15803d;border:none;border-radius:7px;font-size:11px;font-weight:700;">Show products to all</button>
+        <button onclick="dlvAccessAll('showProductsInDelivery',false)" class="btn" style="padding:6px 10px;background:#f3f4f6;color:#4b5563;border:none;border-radius:7px;font-size:11px;font-weight:700;">Hide from all</button>
+      </div></div>`:'';
+  wEl.innerHTML=prodBar+(ws.length?ws.map(w=>{
     const active=(w.status||'Active')==='Active';
     return `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
       <div style="width:38px;height:38px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">${dlvEsc((w.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2))}</div>
@@ -3768,12 +3809,13 @@ function dlvRender(){
         ${w.authUid?'':'<div style="font-size:11px;color:#b45309;margin-top:2px;">No app login created for this person</div>'}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${dlvAccessChip(w,'packingAccess','Packing')}${dlvAccessChip(w,'showProductsInDelivery','Products in delivery')}
         ${(w.loginEmail||w.email)?`<button onclick="dlvReset('${w.id}')" class="btn" style="padding:6px 10px;background:#eff6ff;color:#2563eb;border:none;border-radius:7px;font-size:11px;font-weight:700;">Reset Password</button>`:''}
         <button onclick="dlvToggle('${w.id}')" class="btn" style="padding:6px 10px;background:${active?'#fef3c7':'#dcfce7'};color:${active?'#92400e':'#15803d'};border:none;border-radius:7px;font-size:11px;font-weight:700;">${active?'Disable':'Enable'}</button>
         <button onclick="dlvRemove('${w.id}')" class="btn" style="padding:6px 10px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;">Remove</button>
       </div>
     </div>`;
-  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No delivery logins yet. Tap Add Login to create one.</div>';
+  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No delivery logins yet. Tap Add Login to create one.</div>');
 
   // orders, grouped by customer
   const list=dlvOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
@@ -3805,7 +3847,7 @@ function dlvRender(){
       ${g.orders.map(o=>{
         const h=o.hideFromDelivery===true;
         return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px 9px 28px;border-top:1px solid #f3f4f6;flex-wrap:wrap;">
-          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}</div>
+          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}${o.packed===true?' \u00B7 <span class="badge" style="background:#ffedd5;color:#9a3412;">Packed</span>':''}</div>
           ${h
             ?`<span class="badge" style="background:#fee2e2;color:#b91c1c;">Hidden</span><button onclick="dlvShowOne('${o.firestoreId}')" class="btn" style="padding:5px 11px;background:#ede9fe;color:#6d28d9;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">visibility</span>Show</button>`
             :`<span class="badge" style="background:#dcfce7;color:#15803d;">Visible</span>`}
@@ -3856,6 +3898,186 @@ async function dlvShowOne(fid){
     const{db,doc,updateDoc}=window._fb;
     await updateDoc(doc(db,'orders',fid),{hideFromDelivery:false});
     showToast('Order is now visible in Delivery app');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+
+// ─── APP SECTIONS: which sections the worker app shows (Delivery / Packing) ───
+// Super admin  -> settings/appModes            (default for all branches)
+// Branch admin -> hostels/{id}.appModes        (overrides the default for that branch)
+let _appModes=null,_appModesUnsub=null;
+function startAppModesWatch(){
+  if(_appModesUnsub)return;
+  try{
+    const{db,doc,onSnapshot}=window._fb;
+    const ref=scopedHostel?doc(db,'hostels',scopedHostel.hostelId):doc(db,'settings','appModes');
+    _appModesUnsub=onSnapshot(ref,snap=>{
+      const d=snap.exists()?snap.data():{};
+      const m=scopedHostel?(d.appModes||{}):d;
+      _appModes={delivery:m.deliveryEnabled!==false,packing:m.packingEnabled!==false};
+      if(!_appModes.delivery&&!_appModes.packing)_appModes.delivery=true;
+      renderAppModes();
+    },e=>{console.warn('appModes watch:',e);_appModesUnsub=null;});
+  }catch(e){console.warn('appModes watch:',e);}
+}
+function renderAppModes(){
+  const m=_appModes||{delivery:true,packing:true};
+  const cur=m.delivery&&m.packing?'both':(m.packing?'packing':'delivery');
+  const opt=(k,label,icon)=>`<button onclick="setAppModes('${k}')" class="btn" style="flex:1;min-width:130px;padding:10px 12px;border:none;border-radius:9px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;background:${cur===k?'#1a5c2a':'#f3f4f6'};color:${cur===k?'white':'#4b5563'};"><span class="material-symbols-outlined ms" style="font-size:17px;">${icon}</span>${label}</button>`;
+  const scope=scopedHostel?(' for '+dlvEsc(scopedHostel.hostelName||'this branch')):' (default for all branches)';
+  const html=`<div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
+    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Worker App Sections</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Choose which sections the app offers${scope}. The Delivery/Packing switcher only appears when both are on and the person has packing access</div></div>
+    <div style="display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;">${opt('delivery','Delivery only','local_shipping')}${opt('both','Delivery + Packing','swap_horiz')}${opt('packing','Packing only','package_2')}</div>
+  </div>`;
+  ['dlv-modes','pk-modes'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});
+}
+async function setAppModes(k){
+  const val={deliveryEnabled:k!=='packing',packingEnabled:k!=='delivery'};
+  try{
+    const{db,doc,setDoc}=window._fb;
+    if(scopedHostel)await setDoc(doc(db,'hostels',scopedHostel.hostelId),{appModes:val},{merge:true});
+    else await setDoc(doc(db,'settings','appModes'),val,{merge:true});
+    showToast(k==='both'?'Workers now see Delivery and Packing':k==='packing'?'Delivery hidden \u2014 workers now see Packing only':'Packing hidden \u2014 workers now see Delivery only');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+
+// ─── PER-PERSON ACCESS (stored on workers/{id}) ───
+//  packingAccess          -> person can open the Packing screen in the app (otherwise Delivery only)
+//  showProductsInDelivery -> Delivery screen lists the products (otherwise totals only)
+function dlvWorkers(){return (allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');}
+function dlvAccessChip(w,field,label){
+  const on=w[field]===true;
+  return `<button onclick="dlvAccess('${w.id}','${field}')" class="btn" style="padding:6px 10px;background:${on?'#ffedd5':'#f3f4f6'};color:${on?'#9a3412':'#6b7280'};border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">${on?'check_circle':'radio_button_unchecked'}</span>${label}: ${on?'On':'Off'}</button>`;
+}
+function _accessRerender(){dlvRender();pkRender();}
+async function dlvAccess(id,field){
+  const w=(allWorkers||[]).find(x=>x.id===id);if(!w)return;
+  const next=w[field]!==true;
+  try{
+    const{db,doc,updateDoc}=window._fb;
+    await updateDoc(doc(db,'workers',id),{[field]:next});
+    w[field]=next;_accessRerender();
+    const what=field==='packingAccess'?'Packing access':'Products in delivery';
+    showToast(w.name+': '+what+(next?' enabled':' disabled'));
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function dlvAccessAll(field,val){
+  const ws=dlvWorkers().filter(w=>(w[field]===true)!==val);
+  if(!ws.length){showToast('Nothing to change');return;}
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    const b=writeBatch(db);
+    ws.forEach(w=>b.update(doc(db,'workers',w.id),{[field]:val}));
+    await b.commit();
+    ws.forEach(w=>{w[field]=val;});_accessRerender();
+    showToast(field==='packingAccess'?(val?'Packing enabled for everyone':'Packing removed for everyone'):(val?'Products now shown in Delivery for everyone':'Products hidden in Delivery for everyone'));
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+function pkRenderAccess(){
+  const el=document.getElementById('pk-access');if(!el)return;
+  const ws=dlvWorkers();
+  const on=ws.filter(w=>w.packingAccess===true).length;
+  el.innerHTML=`<div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div><div style="font-size:14px;font-weight:800;">Who can use Packing</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">${on} of ${ws.length} login(s) selected \u00B7 everyone else only gets the Delivery screen (an empty Delivery window when Packing only is on)</div></div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="dlvAccessAll('packingAccess',true)" class="btn" style="padding:8px 12px;background:#ffedd5;color:#9a3412;border:none;border-radius:8px;font-size:12px;font-weight:700;">Select all</button>
+        <button onclick="dlvAccessAll('packingAccess',false)" class="btn" style="padding:8px 12px;background:#f3f4f6;color:#4b5563;border:none;border-radius:8px;font-size:12px;font-weight:700;">Clear all</button>
+      </div>
+    </div>
+    ${ws.length?ws.map(w=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div style="width:34px;height:34px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">${dlvEsc((w.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2))}</div>
+      <div style="flex:1;min-width:140px;"><div style="font-weight:700;font-size:13px;">${dlvEsc(w.name)}</div><div style="font-size:11px;color:#6b7280;margin-top:1px;">${dlvEsc(w.loginEmail||w.email||'No login email')}</div></div>
+      ${dlvAccessChip(w,'packingAccess','Packing')}
+    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">No logins yet. Add one under Delivery.</div>'}
+  </div>`;
+}
+
+// ─── PACKING PAGE ───
+// Same idea as Delivery: the app shows every Accepted order that is not yet packed,
+// unless hideFromPacking is true. The app writes packed / packedAt / packedBy / packedByName.
+function pkOrders(){return (allOrders||[]).filter(o=>DLV_STATUSES.includes(o.status)&&o.packed!==true);}
+function pkRender(){
+  const oEl=document.getElementById('pk-orders');
+  if(!oEl)return;
+  renderAppModes();
+  pkRenderAccess();
+  const list=pkOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
+  const hidden=list.filter(o=>o.hideFromPacking===true).length;
+  const cnt=document.getElementById('pk-count');
+  if(cnt)cnt.textContent=list.length+' order(s) to pack \u00B7 '+(list.length-hidden)+' visible \u00B7 '+hidden+' hidden';
+  const gm=new Map();
+  list.forEach(o=>{
+    const k=o.userId||(o.phone?'p'+String(o.phone).replace(/\D/g,'').slice(-10):'n'+String(o.name||'').trim().toLowerCase());
+    if(!gm.has(k))gm.set(k,{name:o.name||'Customer',phone:o.phone||'',orders:[]});
+    gm.get(k).orders.push(o);
+  });
+  const groups=[...gm.values()];
+  window._pkGroups=groups;
+  oEl.innerHTML=groups.length?groups.map((g,gi)=>{
+    const vis=g.orders.filter(o=>o.hideFromPacking!==true).length;
+    const allHidden=vis===0;
+    return `<div style="border-bottom:1px solid #e5e7eb;">
+      <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;background:#f9fafb;flex-wrap:wrap;">
+        <div style="flex:1;min-width:150px;">
+          <div style="font-weight:800;font-size:13px;">${dlvEsc(g.name)}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(g.phone||'No phone')} \u00B7 ${g.orders.length} bill(s) \u00B7 ${vis} visible</div>
+        </div>
+        ${allHidden
+          ?`<button onclick="pkSetCustomer(${gi},false)" class="btn" style="padding:6px 12px;background:#c2410c;color:white;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility</span>Show Customer</button>`
+          :`<button onclick="pkSetCustomer(${gi},true)" class="btn" style="padding:6px 12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility_off</span>Hide Customer</button>`}
+      </div>
+      ${g.orders.map(o=>{
+        const h=o.hideFromPacking===true;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px 9px 28px;border-top:1px solid #f3f4f6;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}</div>
+          ${h
+            ?`<span class="badge" style="background:#fee2e2;color:#b91c1c;">Hidden</span><button onclick="pkShowOne('${o.firestoreId}')" class="btn" style="padding:5px 11px;background:#ffedd5;color:#9a3412;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">visibility</span>Show</button>`
+            :`<span class="badge" style="background:#dcfce7;color:#15803d;">Visible</span>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No orders waiting to be packed.</div>';
+
+  // packed today
+  const today=new Date().toLocaleDateString('en-IN');
+  const pd=(allOrders||[]).filter(o=>o.packed===true&&o.packedBy&&o.packedAt?.toDate&&o.packedAt.toDate().toLocaleDateString('en-IN')===today)
+    .sort((a,b)=>b.packedAt.toDate()-a.packedAt.toDate());
+  document.getElementById('pk-done').innerHTML=pd.length?pd.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:12px;flex-wrap:wrap;">
+      <div><b>${dlvEsc(o.name||'Customer')}</b> <span style="color:#6b7280;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</span></div>
+      <div style="color:#6b7280;">${dlvEsc(o.packedByName||'')} \u00B7 ${o.packedAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">Nothing packed from the app yet today.</div>';
+}
+async function pkSetAll(hide){
+  const list=pkOrders().filter(o=>(o.hideFromPacking===true)!==hide);
+  if(!list.length){showToast(hide?'All orders are already hidden':'All orders are already visible');return;}
+  if(hide&&!confirm('Hide all '+list.length+' order(s) from the Packing panel?'))return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    for(let i=0;i<list.length;i+=400){
+      const b=writeBatch(db);
+      list.slice(i,i+400).forEach(o=>b.update(doc(db,'orders',o.firestoreId),{hideFromPacking:hide}));
+      await b.commit();
+    }
+    showToast(hide?list.length+' order(s) hidden from Packing':list.length+' order(s) now visible in Packing');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function pkSetCustomer(gi,hide){
+  const g=(window._pkGroups||[])[gi];if(!g)return;
+  const list=g.orders.filter(o=>(o.hideFromPacking===true)!==hide);
+  if(!list.length)return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    const b=writeBatch(db);
+    list.forEach(o=>b.update(doc(db,'orders',o.firestoreId),{hideFromPacking:hide}));
+    await b.commit();
+    showToast(hide?g.name+' hidden from Packing':g.name+' is now visible in Packing');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function pkShowOne(fid){
+  try{
+    const{db,doc,updateDoc}=window._fb;
+    await updateDoc(doc(db,'orders',fid),{hideFromPacking:false});
+    showToast('Order is now visible in Packing');
   }catch(e){showToast('Error: '+(e.message||'unknown'));}
 }
 
@@ -8523,10 +8745,11 @@ function navAdmin(page){
   document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
-  const titles={dashboard:'Dashboard',orders:'Order Management',products:'Products',stock:'Stock Management',categories:'Categories',preorder:'Pre-order',meat:'Meat & Tabs',purchases:'Purchase Records',billing:'Billing',workers:'Workers',hostels:'Hostel Management',pickuppoints:'Pickup Points',customers:'Customers',analytics:'Analytics',promos:'Promo Codes',campaigns:'Campaigns & Marketing',chats:'Support Chats',cms:'Content Management',settings:'Settings'};
+  const titles={packing:'Packing',dashboard:'Dashboard',orders:'Order Management',products:'Products',stock:'Stock Management',categories:'Categories',preorder:'Pre-order',meat:'Meat & Tabs',purchases:'Purchase Records',billing:'Billing',workers:'Workers',hostels:'Hostel Management',pickuppoints:'Pickup Points',customers:'Customers',analytics:'Analytics',promos:'Promo Codes',campaigns:'Campaigns & Marketing',chats:'Support Chats',cms:'Content Management',settings:'Settings'};
   document.getElementById('page-title').textContent=titles[page]||page;
   if(page==='orders'){renderOrdersTable();renderOrderChips();}
-  if(page==='delivery'){document.getElementById('page-title').textContent='Delivery';dlvRender();loadWorkers();}
+  if(page==='delivery'){document.getElementById('page-title').textContent='Delivery';startAppModesWatch();dlvRender();loadWorkers();}
+  if(page==='packing'){document.getElementById('page-title').textContent='Packing';startAppModesWatch();pkRender();loadWorkers();}
   if(page==='products')renderProductsAdmin();
   if(page==='stock'){renderStockTable();renderStockSummary();}
   if(page==='purchases'){renderPurchases();refreshPurchaseSummary();loadAllBatches();}
