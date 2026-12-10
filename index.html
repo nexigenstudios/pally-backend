@@ -672,6 +672,7 @@ body{background:#eef1ef;color:#1f2937;}
       <div class="nav-item" onclick="navAdmin('analytics')" id="nav-analytics" data-page="analytics"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">bar_chart</span><span class="nav-label">Analytics</span></div>
       <div class="nav-item" onclick="navAdmin('promos')" id="nav-promos" data-page="promos"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_offer</span><span class="nav-label">Promo Codes</span></div>
       <div class="nav-item" onclick="navAdmin('campaigns')" id="nav-campaigns" data-page="campaigns"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">campaign</span><span class="nav-label">Campaigns</span></div>
+      <div class="nav-item" onclick="navAdmin('delivery')" id="nav-delivery" data-page="delivery"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_shipping</span><span class="nav-label">Delivery</span></div>
       <div class="nav-item" onclick="navAdmin('chats')" id="nav-chats" data-page="chats"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">support_agent</span><span class="nav-label">Support Chats</span><span class="badge-count nav-label" id="chat-unread-badge" style="margin-left:auto;background:#dc2626;color:white;font-size:10px;border-radius:999px;padding:1px 7px;display:none;">0</span></div>
       <div style="margin:8px 16px;height:1px;background:#e5e7eb;"></div>
       <p class="nav-label" style="padding:4px 22px;font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.08em;text-transform:uppercase;">Content</p>
@@ -1172,6 +1173,36 @@ body{background:#eef1ef;color:#1f2937;}
 </div>
 
 <!-- ===== PICKUP POINTS ===== -->
+<!-- ===== DELIVERY ===== -->
+<div class="page-content" id="page-delivery">
+  <!-- Delivery logins -->
+  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div><div style="font-size:14px;font-weight:800;">Delivery Logins</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">These people sign in to the Delivery app with the email and password you set here</div></div>
+      <button onclick="dlvOpenAdd()" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#1a5c2a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">person_add</span>Add Login</button>
+    </div>
+    <div id="dlv-workers"></div>
+  </div>
+
+  <!-- Orders shown in the delivery panel -->
+  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div><div style="font-size:14px;font-weight:800;">Orders in Delivery Panel</div><div id="dlv-count" style="font-size:11px;color:#9ca3af;margin-top:2px;"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="dlvSetAll(true)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility_off</span>Hide All Orders</button>
+        <button onclick="dlvSetAll(false)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#ede9fe;color:#6d28d9;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility</span>Show All</button>
+      </div>
+    </div>
+    <div id="dlv-orders"></div>
+  </div>
+
+  <!-- Delivered today by the app -->
+  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
+    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Delivered Today</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Marked delivered from the Delivery app</div></div>
+    <div id="dlv-done"></div>
+  </div>
+</div>
+
 <div class="page-content" id="page-customers">
   <div style="position:relative;max-width:300px;margin-bottom:14px;"><span class="material-symbols-outlined ms" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:#9ca3af;">search</span><input id="customer-search" type="text" placeholder="Search customers..." oninput="filterCustomers()" class="input-f" style="padding-left:34px;"></div>
   <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
@@ -2246,6 +2277,22 @@ body{background:#eef1ef;color:#1f2937;}
 </div>
 
 <!-- Order Detail Modal -->
+<div class="modal-bd" id="dlv-modal" onclick="closeModal('dlv-modal')">
+  <div class="modal-box" style="max-width:420px;padding:24px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div><h2 style="font-size:16px;font-weight:800;">Add Delivery Login</h2><p style="font-size:12px;color:#9ca3af;">Creates a login for the Delivery app</p></div>
+      <button onclick="closeModal('dlv-modal')" class="btn" style="width:28px;height:28px;border-radius:50%;background:#f3f4f6;border:none;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined ms" style="font-size:16px;color:#6b7280;">close</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div><label class="lbl">Name</label><input id="dlv-name" class="input-f" placeholder="Delivery person name" onkeydown="if(event.key==='Enter')dlvSave()"></div>
+      <div><label class="lbl">Phone</label><input id="dlv-phone" class="input-f" type="tel" placeholder="Phone number" onkeydown="if(event.key==='Enter')dlvSave()"></div>
+      <div><label class="lbl">Login Email</label><input id="dlv-email" class="input-f" type="email" autocapitalize="none" placeholder="name@example.com" onkeydown="if(event.key==='Enter')dlvSave()"></div>
+      <div><label class="lbl">Password</label><input id="dlv-pass" class="input-f" type="text" autocomplete="off" placeholder="At least 6 characters" onkeydown="if(event.key==='Enter')dlvSave()"></div>
+      <button id="dlv-save-btn" onclick="dlvSave()" class="btn" style="padding:12px;background:#1a5c2a;color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;">Create Login</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bd" id="order-detail-modal" onclick="closeModal('order-detail-modal')">
   <div class="modal-box" style="max-width:520px;padding:24px;" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -2606,6 +2653,7 @@ function subscribeOrders(){
     first=false;
     refreshDashboard();
     if(currentPage==='orders'){renderOrdersTable();renderOrderChips();}
+    if(currentPage==='delivery')dlvRender();
     if(currentPage==='analytics')renderAnalytics();
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
@@ -2652,6 +2700,7 @@ async function loadWorkers(){
     const snap=await getDocs(q);
     allWorkers=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(currentPage==='workers')renderWorkers();
+    if(currentPage==='delivery')dlvRender();
     renderWorkerRoleChips();
     if(currentPage==='settings' && rdCurrentHostelId)renderReceptionAssignment(rdCurrentHostelId);
   }catch(e){console.error('loadWorkers:',e);}
@@ -3695,6 +3744,182 @@ function renderOrdersTable(){
       <td><button onclick="openOrderDetail('${o.firestoreId}')" class="btn" style="padding:5px 10px;background:#e2f0e6;color:#1a5c2a;border:none;border-radius:7px;font-size:11px;font-weight:700;">View</button><button onclick="openOrderBill('${o.firestoreId}')" class="btn row-bill-btn"><span class="material-symbols-outlined ms" style="font-size:16px;vertical-align:middle;">receipt_long</span> Bill</button>${o.source==='billing'?`<button onclick="openEditPosOrder('${o.firestoreId}')" class="btn" style="padding:5px 10px;background:#fef3c7;color:#92400e;border:none;border-radius:7px;font-size:11px;font-weight:700;margin-left:4px;"><span class="material-symbols-outlined ms" style="font-size:16px;vertical-align:middle;">edit</span> Edit</button>`:''}</td>
     </tr>`;
   }).join('');
+}
+
+// ─── DELIVERY PAGE ───
+// Logins = workers/{authUid} with role 'Delivery Partner' (what the Delivery app checks).
+// Orders: the Delivery app shows every Accepted, non-walk-in order unless hideFromDelivery is true.
+const DLV_STATUSES=['Accepted','Preparing','Out for Delivery'];
+function dlvEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dlvOrders(){return (allOrders||[]).filter(o=>DLV_STATUSES.includes(o.status));}
+
+function dlvRender(){
+  const wEl=document.getElementById('dlv-workers');
+  if(!wEl)return;
+  // logins
+  const ws=(allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');
+  wEl.innerHTML=ws.length?ws.map(w=>{
+    const active=(w.status||'Active')==='Active';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <div style="width:38px;height:38px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">${dlvEsc((w.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2))}</div>
+      <div style="flex:1;min-width:150px;">
+        <div style="font-weight:700;font-size:13px;">${dlvEsc(w.name)} <span class="badge ${active?'badge-active':'badge-inactive'}" style="margin-left:4px;">${active?'Active':'Disabled'}</span></div>
+        <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(w.loginEmail||w.email||'No login email')}${w.phone?' \u00B7 '+dlvEsc(w.phone):''}</div>
+        ${w.authUid?'':'<div style="font-size:11px;color:#b45309;margin-top:2px;">No app login created for this person</div>'}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${(w.loginEmail||w.email)?`<button onclick="dlvReset('${w.id}')" class="btn" style="padding:6px 10px;background:#eff6ff;color:#2563eb;border:none;border-radius:7px;font-size:11px;font-weight:700;">Reset Password</button>`:''}
+        <button onclick="dlvToggle('${w.id}')" class="btn" style="padding:6px 10px;background:${active?'#fef3c7':'#dcfce7'};color:${active?'#92400e':'#15803d'};border:none;border-radius:7px;font-size:11px;font-weight:700;">${active?'Disable':'Enable'}</button>
+        <button onclick="dlvRemove('${w.id}')" class="btn" style="padding:6px 10px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;">Remove</button>
+      </div>
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No delivery logins yet. Tap Add Login to create one.</div>';
+
+  // orders, grouped by customer
+  const list=dlvOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
+  const hidden=list.filter(o=>o.hideFromDelivery===true).length;
+  const cnt=document.getElementById('dlv-count');
+  if(cnt)cnt.textContent=list.length+' accepted order(s) \u00B7 '+(list.length-hidden)+' visible \u00B7 '+hidden+' hidden';
+  const gm=new Map();
+  list.forEach(o=>{
+    const k=o.userId||(o.phone?'p'+String(o.phone).replace(/\D/g,'').slice(-10):'n'+String(o.name||'').trim().toLowerCase());
+    if(!gm.has(k))gm.set(k,{name:o.name||'Customer',phone:o.phone||'',orders:[]});
+    gm.get(k).orders.push(o);
+  });
+  const groups=[...gm.values()];
+  window._dlvGroups=groups;
+  const oEl=document.getElementById('dlv-orders');
+  oEl.innerHTML=groups.length?groups.map((g,gi)=>{
+    const vis=g.orders.filter(o=>o.hideFromDelivery!==true).length;
+    const allHidden=vis===0;
+    return `<div style="border-bottom:1px solid #e5e7eb;">
+      <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;background:#f9fafb;flex-wrap:wrap;">
+        <div style="flex:1;min-width:150px;">
+          <div style="font-weight:800;font-size:13px;">${dlvEsc(g.name)}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(g.phone||'No phone')} \u00B7 ${g.orders.length} bill(s) \u00B7 ${vis} visible</div>
+        </div>
+        ${allHidden
+          ?`<button onclick="dlvSetCustomer(${gi},false)" class="btn" style="padding:6px 12px;background:#6d28d9;color:white;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility</span>Show Customer</button>`
+          :`<button onclick="dlvSetCustomer(${gi},true)" class="btn" style="padding:6px 12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility_off</span>Hide Customer</button>`}
+      </div>
+      ${g.orders.map(o=>{
+        const h=o.hideFromDelivery===true;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px 9px 28px;border-top:1px solid #f3f4f6;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}</div>
+          ${h
+            ?`<span class="badge" style="background:#fee2e2;color:#b91c1c;">Hidden</span><button onclick="dlvShowOne('${o.firestoreId}')" class="btn" style="padding:5px 11px;background:#ede9fe;color:#6d28d9;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">visibility</span>Show</button>`
+            :`<span class="badge" style="background:#dcfce7;color:#15803d;">Visible</span>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No accepted orders right now.</div>';
+
+  // delivered today
+  const today=new Date().toLocaleDateString('en-IN');
+  const dl=(allOrders||[]).filter(o=>o.deliveredBy&&o.deliveredAt?.toDate&&o.deliveredAt.toDate().toLocaleDateString('en-IN')===today)
+    .sort((a,b)=>b.deliveredAt.toDate()-a.deliveredAt.toDate());
+  document.getElementById('dlv-done').innerHTML=dl.length?dl.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:12px;flex-wrap:wrap;">
+      <div><b>${dlvEsc(o.name||'Customer')}</b> <span style="color:#6b7280;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</span></div>
+      <div style="color:#6b7280;">${dlvEsc(o.deliveredByName||'')} \u00B7 ${o.deliveredAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">Nothing delivered from the app yet today.</div>';
+}
+
+// hide all / show all (chunked, Firestore batch limit is 500)
+async function dlvSetAll(hide){
+  const list=dlvOrders().filter(o=>(o.hideFromDelivery===true)!==hide);
+  if(!list.length){showToast(hide?'All orders are already hidden':'All orders are already visible');return;}
+  if(hide&&!confirm('Hide all '+list.length+' order(s) from the Delivery app?'))return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    for(let i=0;i<list.length;i+=400){
+      const b=writeBatch(db);
+      list.slice(i,i+400).forEach(o=>b.update(doc(db,'orders',o.firestoreId),{hideFromDelivery:hide}));
+      await b.commit();
+    }
+    showToast(hide?list.length+' order(s) hidden from Delivery app':list.length+' order(s) now visible in Delivery app');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function dlvSetCustomer(gi,hide){
+  const g=(window._dlvGroups||[])[gi];if(!g)return;
+  const list=g.orders.filter(o=>(o.hideFromDelivery===true)!==hide);
+  if(!list.length)return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    const b=writeBatch(db);
+    list.forEach(o=>b.update(doc(db,'orders',o.firestoreId),{hideFromDelivery:hide}));
+    await b.commit();
+    showToast(hide?g.name+' hidden from Delivery app':g.name+' is now visible in Delivery app');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function dlvShowOne(fid){
+  try{
+    const{db,doc,updateDoc}=window._fb;
+    await updateDoc(doc(db,'orders',fid),{hideFromDelivery:false});
+    showToast('Order is now visible in Delivery app');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+
+function dlvOpenAdd(){
+  ['dlv-name','dlv-phone','dlv-email','dlv-pass'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  openModal('dlv-modal');
+}
+async function dlvSave(){
+  const name=document.getElementById('dlv-name').value.trim();
+  const phone=document.getElementById('dlv-phone').value.trim();
+  const email=document.getElementById('dlv-email').value.trim();
+  const pass=document.getElementById('dlv-pass').value;
+  if(!name){showToast('Enter the name');return;}
+  if(!email){showToast('Enter the login email');return;}
+  if(pass.length<6){showToast('Password must be at least 6 characters');return;}
+  const btn=document.getElementById('dlv-save-btn');btn.textContent='Creating...';btn.disabled=true;
+  try{
+    const{db,doc,setDoc,serverTimestamp,workerCreateAuth,createUserWithEmailAndPassword}=window._fb;
+    // Branch: branch admin's own branch, or the only branch if just one exists
+    let hostelId='',hostelName='';
+    if(scopedHostel){hostelId=scopedHostel.hostelId;hostelName=scopedHostel.hostelName||'';}
+    else if((allHostels||[]).length===1){hostelId=allHostels[0].id;hostelName=allHostels[0].name||'';}
+    const cred=await createUserWithEmailAndPassword(workerCreateAuth,email,pass);
+    const uid=cred.user.uid;
+    // Doc ID must equal the auth UID (the Delivery app and the Firestore rules look it up by UID)
+    await setDoc(doc(db,'workers',uid),{name,phone,email,loginEmail:email,authUid:uid,role:'Delivery Partner',status:'Active',hostelId,hostelName,createdAt:serverTimestamp(),updatedAt:new Date().toISOString()});
+    try{await window._fb.signOut(workerCreateAuth);}catch(_){}
+    allWorkers.unshift({id:uid,name,phone,email,loginEmail:email,authUid:uid,role:'Delivery Partner',status:'Active',hostelId,hostelName});
+    closeModal('dlv-modal');dlvRender();
+    showToast('Delivery login created for '+name);
+  }catch(e){
+    const m={'auth/email-already-in-use':'That login email is already in use','auth/weak-password':'Password must be at least 6 characters','auth/invalid-email':'Invalid login email'};
+    showToast(m[e.code]||('Error: '+(e.message||'unknown')));
+  }
+  btn.textContent='Create Login';btn.disabled=false;
+}
+async function dlvToggle(id){
+  const w=allWorkers.find(x=>x.id===id);if(!w)return;
+  const next=(w.status||'Active')==='Active'?'Inactive':'Active';
+  try{
+    const{db,doc,updateDoc}=window._fb;
+    await updateDoc(doc(db,'workers',id),{status:next});
+    w.status=next;dlvRender();
+    showToast(next==='Active'?'Login enabled':'Login disabled. They can no longer use the Delivery app');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function dlvReset(id){
+  const w=allWorkers.find(x=>x.id===id);const email=w&&(w.loginEmail||w.email);if(!email)return;
+  if(!confirm('Send a password reset email to '+email+'?'))return;
+  try{
+    const{auth,sendPasswordResetEmail}=window._fb;
+    await sendPasswordResetEmail(auth,email);
+    showToast('Reset email sent to '+email);
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function dlvRemove(id){
+  const w=allWorkers.find(x=>x.id===id);if(!w)return;
+  if(!confirm('Remove '+(w.name||'this login')+'? They will no longer be able to sign in to the Delivery app.'))return;
+  try{
+    const{db,doc,deleteDoc}=window._fb;
+    await deleteDoc(doc(db,'workers',id));
+    allWorkers=allWorkers.filter(x=>x.id!==id);dlvRender();
+    showToast('Delivery login removed');
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
 }
 
 async function updateOrderStatus(fid,status){
@@ -8301,6 +8526,7 @@ function navAdmin(page){
   const titles={dashboard:'Dashboard',orders:'Order Management',products:'Products',stock:'Stock Management',categories:'Categories',preorder:'Pre-order',meat:'Meat & Tabs',purchases:'Purchase Records',billing:'Billing',workers:'Workers',hostels:'Hostel Management',pickuppoints:'Pickup Points',customers:'Customers',analytics:'Analytics',promos:'Promo Codes',campaigns:'Campaigns & Marketing',chats:'Support Chats',cms:'Content Management',settings:'Settings'};
   document.getElementById('page-title').textContent=titles[page]||page;
   if(page==='orders'){renderOrdersTable();renderOrderChips();}
+  if(page==='delivery'){document.getElementById('page-title').textContent='Delivery';dlvRender();loadWorkers();}
   if(page==='products')renderProductsAdmin();
   if(page==='stock'){renderStockTable();renderStockSummary();}
   if(page==='purchases'){renderPurchases();refreshPurchaseSummary();loadAllBatches();}
