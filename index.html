@@ -573,6 +573,115 @@ body:has(.modal-bd.open) #main{overflow:hidden;}
   #orders-tbody tr > td{padding:3px 2px !important;}
   #orders-tbody tr > td:first-child,#orders-tbody tr > td:last-child{border:0 !important;margin:0;}
 }
+/* ===== PACK & DELIVER (merged panel) ===== */
+.pd-wrap{max-width:1180px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px);}
+.pd-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px rgba(17,24,39,.04);}
+.pd-card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;}
+.pd-card-t{font-size:14px;font-weight:800;color:#111827;}
+.pd-card-s{font-size:11.5px;color:#6b7280;margin-top:2px;line-height:1.45;}
+.pd-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.pd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;}
+.pd-stat{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px 16px;min-width:0;}
+.pd-stat-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pd-stat-ic .ms{font-size:22px;}
+.pd-stat-ic.o{background:#ffedd5;color:#c2410c;}
+.pd-stat-ic.v{background:#ede9fe;color:#6d28d9;}
+.pd-stat-ic.g{background:#dcfce7;color:#15803d;}
+.pd-stat-n{font-size:24px;font-weight:800;line-height:1;color:#111827;}
+.pd-stat-l{font-size:10.5px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-top:6px;}
+.pd-seg{display:inline-flex;gap:4px;padding:4px;background:#f3f4f6;border-radius:12px;max-width:100%;}
+.pd-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:none;border-radius:9px;background:transparent;color:#4b5563;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;}
+.pd-seg button .ms{font-size:18px;}
+.pd-seg button.on{background:#1a5c2a;color:#fff;box-shadow:0 1px 3px rgba(26,92,42,.3);}
+.pd-seg.sm button{min-height:34px;padding:0 12px;font-size:12px;}
+.pd-modebar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;flex-wrap:wrap;}
+.pd-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.pd-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid #e5e7eb;background:#fff;color:#4b5563;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:all .15s;}
+.pd-tab .ms{font-size:20px;}
+.pd-tab-n{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:11px;display:inline-flex;align-items:center;justify-content:center;}
+.pd-tab.pk.on{background:#ffedd5;border-color:#fdba74;color:#9a3412;}
+.pd-tab.pk.on .pd-tab-n{background:#c2410c;color:#fff;}
+.pd-tab.dl.on{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6;}
+.pd-tab.dl.on .pd-tab-n{background:#6d28d9;color:#fff;}
+.pd-pane-h{display:flex;align-items:center;gap:12px;margin:2px 2px 14px;}
+.pd-pane-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pd-pane-ic.o{background:#ffedd5;color:#c2410c;}
+.pd-pane-ic.v{background:#ede9fe;color:#6d28d9;}
+.pd-pane-t{font-size:16px;font-weight:800;color:#111827;}
+.pd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:14px;}
+.pd-cust{border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#fff;min-width:0;}
+.pd-cust-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f9fafb;border-bottom:1px solid #f0f1f3;}
+.pd-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+.pd-av.orange{background:#ffedd5;color:#9a3412;}
+.pd-av.violet{background:#ede9fe;color:#5b21b6;}
+.pd-av.green{background:#e2f0e6;color:#1a5c2a;}
+.pd-cust-i{flex:1;min-width:0;}
+.pd-cust-n{font-weight:800;font-size:13.5px;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pd-cust-m{font-size:11px;color:#6b7280;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pd-bill{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #f3f4f6;flex-wrap:wrap;}
+.pd-cust-h + .pd-bill{border-top:none;}
+.pd-bill.is-hidden{background:#fffafa;}
+.pd-bill-main{min-width:0;flex:1 1 140px;}
+.pd-bill-no{font-size:13px;font-weight:800;color:#111827;}
+.pd-bill-meta{font-size:11.5px;color:#6b7280;margin-top:2px;}
+.pd-bill-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pd-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;}
+.pd-chip.green{background:#dcfce7;color:#15803d;}
+.pd-chip.red{background:#fee2e2;color:#b91c1c;}
+.pd-chip.orange{background:#ffedd5;color:#9a3412;}
+.pd-chip.gray{background:#f3f4f6;color:#6b7280;}
+.pd-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 12px;border:none;border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:filter .15s;}
+.pd-btn:hover{filter:brightness(.96);}
+.pd-btn .ms{font-size:16px;}
+.pd-btn.danger{background:#fee2e2;color:#b91c1c;}
+.pd-btn.orange{background:#ffedd5;color:#9a3412;}
+.pd-btn.violet{background:#ede9fe;color:#6d28d9;}
+.pd-btn.ghost{background:#f3f4f6;color:#4b5563;}
+.pd-btn.blue{background:#eff6ff;color:#2563eb;}
+.pd-btn.amber{background:#fef3c7;color:#92400e;}
+.pd-btn.green{background:#dcfce7;color:#15803d;}
+.pd-btn.solid{background:#1a5c2a;color:#fff;}
+.pd-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:34px 16px;color:#9ca3af;font-size:13px;}
+.pd-empty .ms{font-size:34px;color:#d1d5db;}
+.pd-done{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid #f3f4f6;flex-wrap:wrap;}
+.pd-done:first-child{border-top:none;}
+.pd-done-main{min-width:0;flex:1 1 180px;}
+.pd-done-n{font-size:13px;font-weight:800;color:#111827;}
+.pd-done-m{font-size:11.5px;color:#6b7280;margin-top:2px;}
+.pd-worker{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #f3f4f6;flex-wrap:wrap;}
+.pd-worker:first-child{border-top:none;}
+.pd-worker-i{flex:1;min-width:170px;}
+.pd-worker-acts{display:flex;gap:6px;flex-wrap:wrap;}
+.pd-note{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;}
+@media(max-width:900px){
+  .pd-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
+}
+@media(max-width:640px){
+  .pd-stats{grid-template-columns:1fr 1fr;gap:10px;}
+  .pd-stat{padding:12px;gap:10px;}
+  .pd-stat-ic{width:38px;height:38px;}
+  .pd-stat-n{font-size:21px;}
+  .pd-card{border-radius:14px;}
+  .pd-card-h{padding:14px;}
+  .pd-modebar{padding:14px;}
+  .pd-modebar .pd-seg{width:100%;}
+  .pd-modebar .pd-seg button{flex:1;padding:0 6px;font-size:12px;}
+  .pd-grid{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px;}
+  .pd-btn{min-height:40px;}
+  .pd-seg.sm button{min-height:38px;}
+  .pd-card-h .pd-actions{width:100%;}
+  .pd-card-h .pd-actions .pd-btn{flex:1 1 auto;}
+  .pd-bill-act{width:100%;justify-content:flex-end;}
+  .pd-done{padding:12px 14px;}
+  .pd-done .pd-btn{width:100%;}
+  .pd-worker{padding:12px 14px;}
+  .pd-worker-acts{width:100%;}
+  .pd-worker-acts .pd-btn{flex:1 1 auto;}
+  .pd-tab{font-size:13px;padding:0 8px;}
+}
+@media(max-width:420px){
+  .pd-modebar .pd-seg button .ms{display:none;}
+}
 </style>
 <style id="admin-flat-theme">
 /* Plain, flat admin look: square-ish boxes, ruled tables, no blur/shadow effects */
@@ -672,8 +781,7 @@ body{background:#eef1ef;color:#1f2937;}
       <div class="nav-item" onclick="navAdmin('analytics')" id="nav-analytics" data-page="analytics"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">bar_chart</span><span class="nav-label">Analytics</span></div>
       <div class="nav-item" onclick="navAdmin('promos')" id="nav-promos" data-page="promos"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_offer</span><span class="nav-label">Promo Codes</span></div>
       <div class="nav-item" onclick="navAdmin('campaigns')" id="nav-campaigns" data-page="campaigns"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">campaign</span><span class="nav-label">Campaigns</span></div>
-      <div class="nav-item" onclick="navAdmin('delivery')" id="nav-delivery" data-page="delivery"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_shipping</span><span class="nav-label">Delivery</span></div>
-      <div class="nav-item" onclick="navAdmin('packing')" id="nav-packing" data-page="packing"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">package_2</span><span class="nav-label">Packing</span></div>
+      <div class="nav-item" onclick="navAdmin('packdeliver')" id="nav-packdeliver" data-page="packdeliver"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">local_shipping</span><span class="nav-label">Pack &amp; Deliver</span></div>
       <div class="nav-item" onclick="navAdmin('chats')" id="nav-chats" data-page="chats"><span class="material-symbols-outlined ms" style="font-size:20px;flex-shrink:0;">support_agent</span><span class="nav-label">Support Chats</span><span class="badge-count nav-label" id="chat-unread-badge" style="margin-left:auto;background:#dc2626;color:white;font-size:10px;border-radius:999px;padding:1px 7px;display:none;">0</span></div>
       <div style="margin:8px 16px;height:1px;background:#e5e7eb;"></div>
       <p class="nav-label" style="padding:4px 22px;font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.08em;text-transform:uppercase;">Content</p>
@@ -1173,65 +1281,73 @@ body{background:#eef1ef;color:#1f2937;}
   </div>
 </div>
 
-<!-- ===== PICKUP POINTS ===== -->
-<!-- ===== DELIVERY ===== -->
-<div class="page-content" id="page-delivery">
-  <div id="dlv-modes"></div>
-  <!-- Delivery logins -->
-  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div><div style="font-size:14px;font-weight:800;">Delivery Logins</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">These people sign in to the Delivery app with the email and password you set here</div></div>
-      <button onclick="dlvOpenAdd()" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#1a5c2a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">person_add</span>Add Login</button>
+<!-- ===== PACK & DELIVER (Packing + Delivery merged) ===== -->
+<div class="page-content" id="page-packdeliver">
+ <div class="pd-wrap">
+  <div id="pd-stats" class="pd-stats"></div>
+  <div id="pd-modes"></div>
+  <div id="pd-tabs"></div>
+
+  <!-- PACKING WINDOW -->
+  <section id="pd-pane-packing">
+    <div class="pd-pane-h">
+      <div class="pd-pane-ic o"><span class="material-symbols-outlined ms">package_2</span></div>
+      <div><div class="pd-pane-t">Packing</div><div class="pd-card-s">Orders waiting to be packed, and what has already been packed</div></div>
+    </div>
+    <div id="pk-access"></div>
+    <div class="pd-card">
+      <div class="pd-card-h">
+        <div><div class="pd-card-t">Orders in Packing Panel</div><div id="pk-count" class="pd-card-s"></div></div>
+        <div class="pd-actions">
+          <button onclick="pkSetAll(true)" class="pd-btn danger"><span class="material-symbols-outlined ms">visibility_off</span>Hide All</button>
+          <button onclick="pkSetAll(false)" class="pd-btn orange"><span class="material-symbols-outlined ms">visibility</span>Show All</button>
+        </div>
+      </div>
+      <div id="pk-orders"></div>
+    </div>
+    <div class="pd-card">
+      <div class="pd-card-h">
+        <div><div class="pd-card-t">Packed Orders</div><div id="pk-done-sub" class="pd-card-s"></div></div>
+        <div class="pd-actions">
+          <div class="pd-seg sm" id="pk-done-filter"></div>
+          <button onclick="pkMarkAllNotPacked()" class="pd-btn amber"><span class="material-symbols-outlined ms">undo</span>Mark All Not Packed</button>
+        </div>
+      </div>
+      <div id="pk-done"></div>
+    </div>
+  </section>
+
+  <!-- DELIVERY WINDOW -->
+  <section id="pd-pane-delivery">
+    <div class="pd-pane-h">
+      <div class="pd-pane-ic v"><span class="material-symbols-outlined ms">local_shipping</span></div>
+      <div><div class="pd-pane-t">Delivery</div><div class="pd-card-s">Accepted orders shown in the delivery app, and what has been delivered</div></div>
+    </div>
+    <div class="pd-card">
+      <div class="pd-card-h">
+        <div><div class="pd-card-t">Orders in Delivery Panel</div><div id="dlv-count" class="pd-card-s"></div></div>
+        <div class="pd-actions">
+          <button onclick="dlvSetAll(true)" class="pd-btn danger"><span class="material-symbols-outlined ms">visibility_off</span>Hide All</button>
+          <button onclick="dlvSetAll(false)" class="pd-btn violet"><span class="material-symbols-outlined ms">visibility</span>Show All</button>
+        </div>
+      </div>
+      <div id="dlv-orders"></div>
+    </div>
+    <div class="pd-card">
+      <div class="pd-card-h"><div><div class="pd-card-t">Delivered Today</div><div class="pd-card-s">Marked delivered from the Delivery app</div></div></div>
+      <div id="dlv-done"></div>
+    </div>
+  </section>
+
+  <!-- APP LOGINS (shared by Packing and Delivery) -->
+  <div class="pd-card" id="pd-logins">
+    <div class="pd-card-h">
+      <div><div class="pd-card-t">App Logins</div><div class="pd-card-s">These people sign in to the worker app (Packing and Delivery) with the email and password you set here</div></div>
+      <button onclick="dlvOpenAdd()" class="pd-btn solid"><span class="material-symbols-outlined ms">person_add</span>Add Login</button>
     </div>
     <div id="dlv-workers"></div>
   </div>
-
-  <!-- Orders shown in the delivery panel -->
-  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div><div style="font-size:14px;font-weight:800;">Orders in Delivery Panel</div><div id="dlv-count" style="font-size:11px;color:#9ca3af;margin-top:2px;"></div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="dlvSetAll(true)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility_off</span>Hide All Orders</button>
-        <button onclick="dlvSetAll(false)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#ede9fe;color:#6d28d9;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility</span>Show All</button>
-      </div>
-    </div>
-    <div id="dlv-orders"></div>
-  </div>
-
-  <!-- Delivered today by the app -->
-  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
-    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Delivered Today</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Marked delivered from the Delivery app</div></div>
-    <div id="dlv-done"></div>
-  </div>
-</div>
-
-<!-- ===== PACKING ===== -->
-<div class="page-content" id="page-packing">
-  <div id="pk-modes"></div>
-  <div id="pk-access"></div>
-
-  <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
-    <span class="material-symbols-outlined ms" style="font-size:18px;">info</span>
-    <span>Packing uses the same app logins as Delivery. Create or manage logins under <a href="#" onclick="navAdmin('delivery');return false;" style="color:#9a3412;font-weight:800;">Delivery</a>.</span>
-  </div>
-
-  <!-- Orders shown in the packing panel -->
-  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div><div style="font-size:14px;font-weight:800;">Orders in Packing Panel</div><div id="pk-count" style="font-size:11px;color:#9ca3af;margin-top:2px;"></div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="pkSetAll(true)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility_off</span>Hide All Orders</button>
-        <button onclick="pkSetAll(false)" class="btn" style="display:flex;align-items:center;gap:6px;padding:9px 14px;background:#ffedd5;color:#9a3412;border:none;border-radius:8px;font-size:13px;font-weight:700;"><span class="material-symbols-outlined ms" style="font-size:18px;">visibility</span>Show All</button>
-      </div>
-    </div>
-    <div id="pk-orders"></div>
-  </div>
-
-  <!-- Packed today by the app -->
-  <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
-    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Packed Today</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Marked packed from the app</div></div>
-    <div id="pk-done"></div>
-  </div>
+ </div>
 </div>
 
 <div class="page-content" id="page-customers">
@@ -2685,8 +2801,7 @@ function subscribeOrders(){
     first=false;
     refreshDashboard();
     if(currentPage==='orders'){renderOrdersTable();renderOrderChips();}
-    if(currentPage==='delivery')dlvRender();
-    if(currentPage==='packing')pkRender();
+    if(currentPage==='packdeliver')pdRender();
     if(currentPage==='analytics')renderAnalytics();
     if(currentPage==='preorder')renderPreorderAdmin();
     if(currentPage==='meat')renderMeatAdmin();
@@ -2733,8 +2848,7 @@ async function loadWorkers(){
     const snap=await getDocs(q);
     allWorkers=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(currentPage==='workers')renderWorkers();
-    if(currentPage==='delivery')dlvRender();
-    if(currentPage==='packing')pkRender();
+    if(currentPage==='packdeliver')pdRender();
     renderWorkerRoleChips();
     if(currentPage==='settings' && rdCurrentHostelId)renderReceptionAssignment(rdCurrentHostelId);
   }catch(e){console.error('loadWorkers:',e);}
@@ -3787,77 +3901,133 @@ const DLV_STATUSES=['Accepted','Preparing','Out for Delivery'];
 function dlvEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function dlvOrders(){return (allOrders||[]).filter(o=>DLV_STATUSES.includes(o.status));}
 
-function dlvRender(){
-  const wEl=document.getElementById('dlv-workers');
-  if(!wEl)return;
-  renderAppModes();
-  // logins
-  const ws=(allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');
-  wEl.innerHTML=(ws.length?ws.map(w=>{
-    const active=(w.status||'Active')==='Active';
-    return `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div style="width:38px;height:38px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">${dlvEsc((w.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2))}</div>
-      <div style="flex:1;min-width:150px;">
-        <div style="font-weight:700;font-size:13px;">${dlvEsc(w.name)} <span class="badge ${active?'badge-active':'badge-inactive'}" style="margin-left:4px;">${active?'Active':'Disabled'}</span></div>
-        <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(w.loginEmail||w.email||'No login email')}${w.phone?' \u00B7 '+dlvEsc(w.phone):''}</div>
-        ${w.authUid?'':'<div style="font-size:11px;color:#b45309;margin-top:2px;">No app login created for this person</div>'}
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${dlvAccessChip(w,'packingAccess','Packing')}
-        ${(w.loginEmail||w.email)?`<button onclick="dlvReset('${w.id}')" class="btn" style="padding:6px 10px;background:#eff6ff;color:#2563eb;border:none;border-radius:7px;font-size:11px;font-weight:700;">Reset Password</button>`:''}
-        <button onclick="dlvToggle('${w.id}')" class="btn" style="padding:6px 10px;background:${active?'#fef3c7':'#dcfce7'};color:${active?'#92400e':'#15803d'};border:none;border-radius:7px;font-size:11px;font-weight:700;">${active?'Disable':'Enable'}</button>
-        <button onclick="dlvRemove('${w.id}')" class="btn" style="padding:6px 10px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;">Remove</button>
-      </div>
-    </div>`;
-  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No delivery logins yet. Tap Add Login to create one.</div>');
-
-  // orders, grouped by customer
-  const list=dlvOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
-  const hidden=list.filter(o=>o.hideFromDelivery===true).length;
-  const cnt=document.getElementById('dlv-count');
-  if(cnt)cnt.textContent=list.length+' accepted order(s) \u00B7 '+(list.length-hidden)+' visible \u00B7 '+hidden+' hidden';
+// ─── PACK & DELIVER: shared helpers (merged Packing + Delivery panel) ───
+let _pdTab='packing',_pdPkRange='today';
+function pdMode(){const m=_appModes||{delivery:true,packing:true};return{delivery:m.delivery!==false,packing:m.packing!==false};}
+function pdIni(n){const s=String(n||'?').split(' ').filter(Boolean).map(x=>x[0]).join('').toUpperCase().substring(0,2);return dlvEsc(s||'?');}
+function pdBillLabel(o){return o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'Order');}
+function pdGroupByCustomer(list){
   const gm=new Map();
   list.forEach(o=>{
     const k=o.userId||(o.phone?'p'+String(o.phone).replace(/\D/g,'').slice(-10):'n'+String(o.name||'').trim().toLowerCase());
     if(!gm.has(k))gm.set(k,{name:o.name||'Customer',phone:o.phone||'',orders:[]});
     gm.get(k).orders.push(o);
   });
-  const groups=[...gm.values()];
-  window._dlvGroups=groups;
-  const oEl=document.getElementById('dlv-orders');
-  oEl.innerHTML=groups.length?groups.map((g,gi)=>{
-    const vis=g.orders.filter(o=>o.hideFromDelivery!==true).length;
-    const allHidden=vis===0;
-    return `<div style="border-bottom:1px solid #e5e7eb;">
-      <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;background:#f9fafb;flex-wrap:wrap;">
-        <div style="flex:1;min-width:150px;">
-          <div style="font-weight:800;font-size:13px;">${dlvEsc(g.name)}</div>
-          <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(g.phone||'No phone')} \u00B7 ${g.orders.length} bill(s) \u00B7 ${vis} visible</div>
-        </div>
-        ${allHidden
-          ?`<button onclick="dlvSetCustomer(${gi},false)" class="btn" style="padding:6px 12px;background:#6d28d9;color:white;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility</span>Show Customer</button>`
-          :`<button onclick="dlvSetCustomer(${gi},true)" class="btn" style="padding:6px 12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility_off</span>Hide Customer</button>`}
-      </div>
-      ${g.orders.map(o=>{
-        const h=o.hideFromDelivery===true;
-        return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px 9px 28px;border-top:1px solid #f3f4f6;flex-wrap:wrap;">
-          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}${o.packed===true?' \u00B7 <span class="badge" style="background:#ffedd5;color:#9a3412;">Packed</span>':''}</div>
-          ${h
-            ?`<span class="badge" style="background:#fee2e2;color:#b91c1c;">Hidden</span><button onclick="dlvShowOne('${o.firestoreId}')" class="btn" style="padding:5px 11px;background:#ede9fe;color:#6d28d9;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">visibility</span>Show</button>`
-            :`<span class="badge" style="background:#dcfce7;color:#15803d;">Visible</span>`}
-        </div>`;
-      }).join('')}
+  return [...gm.values()];
+}
+function pdEmpty(icon,text){return `<div class="pd-empty"><span class="material-symbols-outlined ms">${icon}</span><div>${text}</div></div>`;}
+function pdTsDate(ts){try{return ts&&ts.toDate?ts.toDate():null;}catch(e){return null;}}
+function pdPackedList(range){
+  const start=new Date();start.setHours(0,0,0,0);
+  const from=(range||_pdPkRange)==='week'?new Date(start.getTime()-6*864e5):start;
+  return (allOrders||[]).filter(o=>{const d=o.packed===true?pdTsDate(o.packedAt):null;return d&&d>=from;})
+    .sort((a,b)=>pdTsDate(b.packedAt)-pdTsDate(a.packedAt));
+}
+function pdDeliveredToday(){
+  const today=new Date().toLocaleDateString('en-IN');
+  return (allOrders||[]).filter(o=>{const d=o.status==='Delivered'&&o.deliveredBy?pdTsDate(o.deliveredAt):null;return d&&d.toLocaleDateString('en-IN')===today;})
+    .sort((a,b)=>pdTsDate(b.deliveredAt)-pdTsDate(a.deliveredAt));
+}
+function pdRenderStats(){
+  const el=document.getElementById('pd-stats');if(!el)return;
+  const m=pdMode();
+  const card=(icon,label,val,tone)=>`<div class="pd-stat"><div class="pd-stat-ic ${tone}"><span class="material-symbols-outlined ms">${icon}</span></div><div><div class="pd-stat-n">${val}</div><div class="pd-stat-l">${label}</div></div></div>`;
+  let h='';
+  if(m.packing){h+=card('inventory_2','To pack',pkOrders().length,'o');h+=card('check_box','Packed today',pdPackedList('today').length,'g');}
+  if(m.delivery){h+=card('local_shipping','To deliver',dlvOrders().length,'v');h+=card('task_alt','Delivered today',pdDeliveredToday().length,'g');}
+  el.innerHTML=h;
+}
+function pdSetTab(t){_pdTab=t;pdApplyView();}
+function pdApplyView(){
+  const m=pdMode(),both=m.delivery&&m.packing;
+  const show=both?_pdTab:(m.packing?'packing':'delivery');
+  const set=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
+  set('pd-pane-packing',show==='packing');
+  set('pd-pane-delivery',show==='delivery');
+  const t=document.getElementById('pd-tabs');
+  if(!t)return;
+  if(both){
+    t.style.display='';
+    t.innerHTML=`<div class="pd-tabs">
+      <button class="pd-tab pk ${show==='packing'?'on':''}" onclick="pdSetTab('packing')"><span class="material-symbols-outlined ms">package_2</span>Packing<span class="pd-tab-n">${pkOrders().length}</span></button>
+      <button class="pd-tab dl ${show==='delivery'?'on':''}" onclick="pdSetTab('delivery')"><span class="material-symbols-outlined ms">local_shipping</span>Delivery<span class="pd-tab-n">${dlvOrders().length}</span></button>
     </div>`;
-  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No accepted orders right now.</div>';
+  }else{t.style.display='none';t.innerHTML='';}
+}
+function pdRender(){
+  renderAppModes();   // also refreshes stats + visible window
+  dlvRender();
+  pkRender();
+  pdRenderStats();
+  pdApplyView();
+}
+// customer cards shared by both windows. c = {hf, setC, showOne, tone, extra}
+function pdCustCards(groups,c){
+  return groups.map((g,gi)=>{
+    const vis=g.orders.filter(o=>o[c.hf]!==true).length;
+    const allHidden=vis===0;
+    const hb=allHidden
+      ?`<button onclick="${c.setC}(${gi},false)" class="pd-btn ${c.tone}"><span class="material-symbols-outlined ms">visibility</span>Show</button>`
+      :`<button onclick="${c.setC}(${gi},true)" class="pd-btn danger"><span class="material-symbols-outlined ms">visibility_off</span>Hide</button>`;
+    const rows=g.orders.map(o=>{
+      const h=o[c.hf]===true;
+      const sub=(o.items||[]).length+' item(s) \u00B7 \u20B9'+(o.total||0).toFixed(0)+(o.billNo&&o.orderId?' \u00B7 '+dlvEsc(o.orderId):'');
+      return `<div class="pd-bill ${h?'is-hidden':''}">
+        <div class="pd-bill-main"><div class="pd-bill-no">${pdBillLabel(o)}</div><div class="pd-bill-meta">${sub}</div></div>
+        <div class="pd-bill-act">${c.extra?c.extra(o):''}${h
+          ?`<span class="pd-chip red">Hidden</span><button onclick="${c.showOne}('${o.firestoreId}')" class="pd-btn ${c.tone}"><span class="material-symbols-outlined ms">visibility</span>Show</button>`
+          :`<span class="pd-chip green">Visible</span>`}</div>
+      </div>`;
+    }).join('');
+    return `<div class="pd-cust">
+      <div class="pd-cust-h"><div class="pd-av ${c.tone}">${pdIni(g.name)}</div>
+        <div class="pd-cust-i"><div class="pd-cust-n">${dlvEsc(g.name)}</div><div class="pd-cust-m">${dlvEsc(g.phone||'No phone')} \u00B7 ${g.orders.length} bill(s) \u00B7 ${vis} visible</div></div>${hb}</div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+function dlvRender(){
+  const wEl=document.getElementById('dlv-workers');
+  if(!wEl)return;
+  // logins
+  const ws=(allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');
+  wEl.innerHTML=ws.length?ws.map(w=>{
+    const active=(w.status||'Active')==='Active';
+    return `<div class="pd-worker">
+      <div class="pd-av green">${pdIni(w.name)}</div>
+      <div class="pd-worker-i">
+        <div style="font-weight:800;font-size:13px;">${dlvEsc(w.name)} <span class="badge ${active?'badge-active':'badge-inactive'}" style="margin-left:4px;">${active?'Active':'Disabled'}</span></div>
+        <div style="font-size:11.5px;color:#6b7280;margin-top:2px;word-break:break-all;">${dlvEsc(w.loginEmail||w.email||'No login email')}${w.phone?' \u00B7 '+dlvEsc(w.phone):''}</div>
+        ${w.authUid?'':'<div style="font-size:11px;color:#b45309;margin-top:2px;">No app login created for this person</div>'}
+      </div>
+      <div class="pd-worker-acts">
+        ${dlvAccessChip(w,'packingAccess','Packing')}
+        ${(w.loginEmail||w.email)?`<button onclick="dlvReset('${w.id}')" class="pd-btn blue">Reset Password</button>`:''}
+        <button onclick="dlvToggle('${w.id}')" class="pd-btn ${active?'amber':'green'}">${active?'Disable':'Enable'}</button>
+        <button onclick="dlvRemove('${w.id}')" class="pd-btn danger">Remove</button>
+      </div>
+    </div>`;
+  }).join(''):pdEmpty('person_add','No logins yet. Tap Add Login to create one.');
+
+  // orders, grouped by customer
+  const list=dlvOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
+  const hidden=list.filter(o=>o.hideFromDelivery===true).length;
+  const cnt=document.getElementById('dlv-count');
+  if(cnt)cnt.textContent=list.length+' accepted order(s) \u00B7 '+(list.length-hidden)+' visible \u00B7 '+hidden+' hidden';
+  const groups=pdGroupByCustomer(list);
+  window._dlvGroups=groups;
+  document.getElementById('dlv-orders').innerHTML=groups.length
+    ?`<div class="pd-grid">${pdCustCards(groups,{hf:'hideFromDelivery',setC:'dlvSetCustomer',showOne:'dlvShowOne',tone:'violet',
+        extra:o=>o.packed===true?'<span class="pd-chip orange">Packed</span>':''})}</div>`
+    :pdEmpty('inbox','No accepted orders right now.');
 
   // delivered today
-  const today=new Date().toLocaleDateString('en-IN');
-  const dl=(allOrders||[]).filter(o=>o.status==='Delivered'&&o.deliveredBy&&o.deliveredAt?.toDate&&o.deliveredAt.toDate().toLocaleDateString('en-IN')===today)
-    .sort((a,b)=>b.deliveredAt.toDate()-a.deliveredAt.toDate());
-  document.getElementById('dlv-done').innerHTML=dl.length?dl.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:12px;flex-wrap:wrap;">
-      <div><b>${dlvEsc(o.name||'Customer')}</b> <span style="color:#6b7280;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</span></div>
-      <div style="color:#6b7280;">${dlvEsc(o.deliveredByName||'')} \u00B7 ${o.deliveredAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
-    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">Nothing delivered from the app yet today.</div>';
+  const dl=pdDeliveredToday();
+  document.getElementById('dlv-done').innerHTML=dl.length?dl.map(o=>`<div class="pd-done">
+      <div class="pd-done-main"><div class="pd-done-n">${dlvEsc(o.name||'Customer')}</div><div class="pd-done-m">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</div></div>
+      <div class="pd-bill-act"><span class="pd-chip green">Delivered</span><span style="font-size:11.5px;color:#6b7280;">${dlvEsc(o.deliveredByName||'')} \u00B7 ${pdTsDate(o.deliveredAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span></div>
+    </div>`).join(''):pdEmpty('local_shipping','Nothing delivered from the app yet today.');
 }
 
 // hide all / show all (chunked, Firestore batch limit is 500)
@@ -3914,15 +4084,16 @@ function startAppModesWatch(){
   }catch(e){console.warn('appModes watch:',e);}
 }
 function renderAppModes(){
-  const m=_appModes||{delivery:true,packing:true};
+  const m=pdMode();
   const cur=m.delivery&&m.packing?'both':(m.packing?'packing':'delivery');
-  const opt=(k,label,icon)=>`<button onclick="setAppModes('${k}')" class="btn" style="flex:1;min-width:130px;padding:10px 12px;border:none;border-radius:9px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;background:${cur===k?'#1a5c2a':'#f3f4f6'};color:${cur===k?'white':'#4b5563'};"><span class="material-symbols-outlined ms" style="font-size:17px;">${icon}</span>${label}</button>`;
+  const opt=(k,label,icon)=>`<button class="${cur===k?'on':''}" onclick="setAppModes('${k}')"><span class="material-symbols-outlined ms">${icon}</span><span>${label}</span></button>`;
   const scope=scopedHostel?(' for '+dlvEsc(scopedHostel.hostelName||'this branch')):' (default for all branches)';
-  const html=`<div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-    <div style="padding:14px 16px;border-bottom:1px solid #f3f4f6;"><div style="font-size:14px;font-weight:800;">Worker App Sections</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">Choose which sections the app offers${scope}. The Delivery/Packing switcher only appears when both are on and the person has packing access</div></div>
-    <div style="display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;">${opt('delivery','Delivery only','local_shipping')}${opt('both','Delivery + Packing','swap_horiz')}${opt('packing','Packing only','package_2')}</div>
+  const el=document.getElementById('pd-modes');
+  if(el)el.innerHTML=`<div class="pd-card pd-modebar">
+    <div><div class="pd-card-t">Worker App Sections</div><div class="pd-card-s">Choose which window the worker app and this panel show${scope}</div></div>
+    <div class="pd-seg">${opt('packing','Packing only','package_2')}${opt('both','Both','swap_horiz')}${opt('delivery','Delivery only','local_shipping')}</div>
   </div>`;
-  ['dlv-modes','pk-modes'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});
+  pdRenderStats();pdApplyView();
 }
 async function setAppModes(k){
   const val={deliveryEnabled:k!=='packing',packingEnabled:k!=='delivery'};
@@ -3940,7 +4111,7 @@ async function setAppModes(k){
 function dlvWorkers(){return (allWorkers||[]).filter(w=>w.role==='Delivery Partner'||w.role==='Delivery');}
 function dlvAccessChip(w,field,label){
   const on=w[field]===true;
-  return `<button onclick="dlvAccess('${w.id}','${field}')" class="btn" style="padding:6px 10px;background:${on?'#ffedd5':'#f3f4f6'};color:${on?'#9a3412':'#6b7280'};border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">${on?'check_circle':'radio_button_unchecked'}</span>${label}: ${on?'On':'Off'}</button>`;
+  return `<button onclick="dlvAccess('${w.id}','${field}')" class="pd-btn ${on?'orange':'ghost'}"><span class="material-symbols-outlined ms">${on?'check_circle':'radio_button_unchecked'}</span>${label}: ${on?'On':'Off'}</button>`;
 }
 function _accessRerender(){dlvRender();pkRender();}
 async function dlvAccess(id,field){
@@ -3970,19 +4141,19 @@ function pkRenderAccess(){
   const el=document.getElementById('pk-access');if(!el)return;
   const ws=dlvWorkers();
   const on=ws.filter(w=>w.packingAccess===true).length;
-  el.innerHTML=`<div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div><div style="font-size:14px;font-weight:800;">Who can use Packing</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">${on} of ${ws.length} login(s) selected \u00B7 everyone else only gets the Delivery screen (an empty Delivery window when Packing only is on)</div></div>
-      <div style="display:flex;gap:6px;">
-        <button onclick="dlvAccessAll('packingAccess',true)" class="btn" style="padding:8px 12px;background:#ffedd5;color:#9a3412;border:none;border-radius:8px;font-size:12px;font-weight:700;">Select all</button>
-        <button onclick="dlvAccessAll('packingAccess',false)" class="btn" style="padding:8px 12px;background:#f3f4f6;color:#4b5563;border:none;border-radius:8px;font-size:12px;font-weight:700;">Clear all</button>
+  el.innerHTML=`<div class="pd-card">
+    <div class="pd-card-h">
+      <div><div class="pd-card-t">Who can use Packing</div><div class="pd-card-s">${on} of ${ws.length} login(s) selected \u00B7 everyone else only gets the Delivery screen (an empty Delivery window when Packing only is on)</div></div>
+      <div class="pd-actions">
+        <button onclick="dlvAccessAll('packingAccess',true)" class="pd-btn orange">Select all</button>
+        <button onclick="dlvAccessAll('packingAccess',false)" class="pd-btn ghost">Clear all</button>
       </div>
     </div>
-    ${ws.length?ws.map(w=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
-      <div style="width:34px;height:34px;border-radius:50%;background:#e2f0e6;color:#1a5c2a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">${dlvEsc((w.name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().substring(0,2))}</div>
-      <div style="flex:1;min-width:140px;"><div style="font-weight:700;font-size:13px;">${dlvEsc(w.name)}</div><div style="font-size:11px;color:#6b7280;margin-top:1px;">${dlvEsc(w.loginEmail||w.email||'No login email')}</div></div>
+    ${ws.length?ws.map(w=>`<div class="pd-worker">
+      <div class="pd-av green">${pdIni(w.name)}</div>
+      <div class="pd-worker-i"><div style="font-weight:800;font-size:13px;">${dlvEsc(w.name)}</div><div style="font-size:11.5px;color:#6b7280;margin-top:1px;word-break:break-all;">${dlvEsc(w.loginEmail||w.email||'No login email')}</div></div>
       ${dlvAccessChip(w,'packingAccess','Packing')}
-    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">No logins yet. Add one under Delivery.</div>'}
+    </div>`).join(''):pdEmpty('person_add','No logins yet. Add one under App Logins below.')}
   </div>`;
 }
 
@@ -3993,53 +4164,58 @@ function pkOrders(){return (allOrders||[]).filter(o=>DLV_STATUSES.includes(o.sta
 function pkRender(){
   const oEl=document.getElementById('pk-orders');
   if(!oEl)return;
-  renderAppModes();
   pkRenderAccess();
   const list=pkOrders().slice().sort((a,b)=>a.dateObj-b.dateObj);
   const hidden=list.filter(o=>o.hideFromPacking===true).length;
   const cnt=document.getElementById('pk-count');
   if(cnt)cnt.textContent=list.length+' order(s) to pack \u00B7 '+(list.length-hidden)+' visible \u00B7 '+hidden+' hidden';
-  const gm=new Map();
-  list.forEach(o=>{
-    const k=o.userId||(o.phone?'p'+String(o.phone).replace(/\D/g,'').slice(-10):'n'+String(o.name||'').trim().toLowerCase());
-    if(!gm.has(k))gm.set(k,{name:o.name||'Customer',phone:o.phone||'',orders:[]});
-    gm.get(k).orders.push(o);
-  });
-  const groups=[...gm.values()];
+  const groups=pdGroupByCustomer(list);
   window._pkGroups=groups;
-  oEl.innerHTML=groups.length?groups.map((g,gi)=>{
-    const vis=g.orders.filter(o=>o.hideFromPacking!==true).length;
-    const allHidden=vis===0;
-    return `<div style="border-bottom:1px solid #e5e7eb;">
-      <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;background:#f9fafb;flex-wrap:wrap;">
-        <div style="flex:1;min-width:150px;">
-          <div style="font-weight:800;font-size:13px;">${dlvEsc(g.name)}</div>
-          <div style="font-size:11px;color:#6b7280;margin-top:2px;">${dlvEsc(g.phone||'No phone')} \u00B7 ${g.orders.length} bill(s) \u00B7 ${vis} visible</div>
-        </div>
-        ${allHidden
-          ?`<button onclick="pkSetCustomer(${gi},false)" class="btn" style="padding:6px 12px;background:#c2410c;color:white;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility</span>Show Customer</button>`
-          :`<button onclick="pkSetCustomer(${gi},true)" class="btn" style="padding:6px 12px;background:#fee2e2;color:#b91c1c;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:15px;">visibility_off</span>Hide Customer</button>`}
-      </div>
-      ${g.orders.map(o=>{
-        const h=o.hideFromPacking===true;
-        return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px 9px 28px;border-top:1px solid #f3f4f6;flex-wrap:wrap;">
-          <div style="flex:1;min-width:140px;font-size:12px;color:#4b5563;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o))+' \u00B7 ':''}${dlvEsc(o.orderId||'')} \u00B7 ${(o.items||[]).length} item(s) \u00B7 \u20B9${(o.total||0).toFixed(0)}</div>
-          ${h
-            ?`<span class="badge" style="background:#fee2e2;color:#b91c1c;">Hidden</span><button onclick="pkShowOne('${o.firestoreId}')" class="btn" style="padding:5px 11px;background:#ffedd5;color:#9a3412;border:none;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined ms" style="font-size:14px;">visibility</span>Show</button>`
-            :`<span class="badge" style="background:#dcfce7;color:#15803d;">Visible</span>`}
-        </div>`;
-      }).join('')}
-    </div>`;
-  }).join(''):'<div style="text-align:center;padding:28px;color:#9ca3af;font-size:13px;">No orders waiting to be packed.</div>';
+  oEl.innerHTML=groups.length
+    ?`<div class="pd-grid">${pdCustCards(groups,{hf:'hideFromPacking',setC:'pkSetCustomer',showOne:'pkShowOne',tone:'orange'})}</div>`
+    :pdEmpty('inventory_2','No orders waiting to be packed.');
 
-  // packed today
-  const today=new Date().toLocaleDateString('en-IN');
-  const pd=(allOrders||[]).filter(o=>o.packed===true&&o.packedBy&&o.packedAt?.toDate&&o.packedAt.toDate().toLocaleDateString('en-IN')===today)
-    .sort((a,b)=>b.packedAt.toDate()-a.packedAt.toDate());
-  document.getElementById('pk-done').innerHTML=pd.length?pd.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:12px;flex-wrap:wrap;">
-      <div><b>${dlvEsc(o.name||'Customer')}</b> <span style="color:#6b7280;">${o.billNo?'Bill #'+dlvEsc(fmtBillNo(o)):dlvEsc(o.orderId||'')}</span></div>
-      <div style="color:#6b7280;">${dlvEsc(o.packedByName||'')} \u00B7 ${o.packedAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
-    </div>`).join(''):'<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">Nothing packed from the app yet today.</div>';
+  // packed orders (today / last 7 days) with a "Not packed" option
+  const flt=document.getElementById('pk-done-filter');
+  if(flt)flt.innerHTML=`<button class="${_pdPkRange==='today'?'on':''}" onclick="pkSetRange('today')">Today</button><button class="${_pdPkRange==='week'?'on':''}" onclick="pkSetRange('week')">Last 7 days</button>`;
+  const sub=document.getElementById('pk-done-sub');
+  const pd=pdPackedList();
+  if(sub)sub.textContent=pd.length+' order(s) packed '+(_pdPkRange==='week'?'in the last 7 days':'today')+' \u00B7 use Not Packed to send one back to the packing list';
+  document.getElementById('pk-done').innerHTML=pd.length?pd.map(o=>`<div class="pd-done">
+      <div class="pd-done-main"><div class="pd-done-n">${dlvEsc(o.name||'Customer')}</div>
+        <div class="pd-done-m">${pdBillLabel(o)} \u00B7 ${dlvEsc(o.packedByName||'Packed')} \u00B7 ${pdTsDate(o.packedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>
+      <div class="pd-bill-act"><span class="pd-chip orange">Packed</span>
+        <button onclick="pkMarkNotPacked('${o.firestoreId}')" class="pd-btn amber"><span class="material-symbols-outlined ms">undo</span>Not Packed</button></div>
+    </div>`).join(''):pdEmpty('check_box_outline_blank','Nothing packed '+(_pdPkRange==='week'?'in the last 7 days.':'yet today.'));
+}
+function pkSetRange(r){_pdPkRange=r;pkRender();}
+const _PK_UNPACK={packed:false,packedAt:null,packedBy:null,packedByName:null,hideFromPacking:false};
+async function pkMarkNotPacked(fid){
+  const o=(allOrders||[]).find(x=>x.firestoreId===fid);
+  if(!confirm('Mark '+(o?.name||'this order')+' as NOT packed?\n\nIt will go back to the packing list.'))return;
+  try{
+    const{db,doc,updateDoc}=window._fb;
+    await updateDoc(doc(db,'orders',fid),_PK_UNPACK);
+    if(o){o.packed=false;o.packedAt=null;o.packedBy=null;o.packedByName=null;o.hideFromPacking=false;}
+    showToast('Moved back to the packing list');
+    pdRender();
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
+}
+async function pkMarkAllNotPacked(){
+  const list=pdPackedList();
+  if(!list.length){showToast('No packed orders to change');return;}
+  if(!confirm('Mark all '+list.length+' packed order(s) shown here as NOT packed?'))return;
+  try{
+    const{db,doc,writeBatch}=window._fb;
+    for(let i=0;i<list.length;i+=400){
+      const b=writeBatch(db);
+      list.slice(i,i+400).forEach(o=>b.update(doc(db,'orders',o.firestoreId),_PK_UNPACK));
+      await b.commit();
+    }
+    list.forEach(o=>{o.packed=false;o.packedAt=null;o.packedBy=null;o.packedByName=null;o.hideFromPacking=false;});
+    showToast(list.length+' order(s) moved back to the packing list');
+    pdRender();
+  }catch(e){showToast('Error: '+(e.message||'unknown'));}
 }
 async function pkSetAll(hide){
   const list=pkOrders().filter(o=>(o.hideFromPacking===true)!==hide);
@@ -8736,17 +8912,17 @@ function coDeleteAll(){
 }
 
 function navAdmin(page){
+  if(page==='delivery'||page==='packing'){_pdTab=page;page='packdeliver';} // old Packing / Delivery pages now live in Pack & Deliver
   currentPage=page;
   if(page==='chats'&&typeof chatMobileShow==='function')chatMobileShow('list');
   document.body.classList.toggle('on-billing',page==='billing');
   document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
-  const titles={packing:'Packing',dashboard:'Dashboard',orders:'Order Management',products:'Products',stock:'Stock Management',categories:'Categories',preorder:'Pre-order',meat:'Meat & Tabs',purchases:'Purchase Records',billing:'Billing',workers:'Workers',hostels:'Hostel Management',pickuppoints:'Pickup Points',customers:'Customers',analytics:'Analytics',promos:'Promo Codes',campaigns:'Campaigns & Marketing',chats:'Support Chats',cms:'Content Management',settings:'Settings'};
+  const titles={packdeliver:'Pack & Deliver',packing:'Packing',dashboard:'Dashboard',orders:'Order Management',products:'Products',stock:'Stock Management',categories:'Categories',preorder:'Pre-order',meat:'Meat & Tabs',purchases:'Purchase Records',billing:'Billing',workers:'Workers',hostels:'Hostel Management',pickuppoints:'Pickup Points',customers:'Customers',analytics:'Analytics',promos:'Promo Codes',campaigns:'Campaigns & Marketing',chats:'Support Chats',cms:'Content Management',settings:'Settings'};
   document.getElementById('page-title').textContent=titles[page]||page;
   if(page==='orders'){renderOrdersTable();renderOrderChips();}
-  if(page==='delivery'){document.getElementById('page-title').textContent='Delivery';startAppModesWatch();dlvRender();loadWorkers();}
-  if(page==='packing'){document.getElementById('page-title').textContent='Packing';startAppModesWatch();pkRender();loadWorkers();}
+  if(page==='packdeliver'){startAppModesWatch();pdRender();loadWorkers();}
   if(page==='products')renderProductsAdmin();
   if(page==='stock'){renderStockTable();renderStockSummary();}
   if(page==='purchases'){renderPurchases();refreshPurchaseSummary();loadAllBatches();}
