@@ -7484,6 +7484,9 @@ async function commitBill(orderId){
   const dailyBase=dailyCart.length?mkOrder(dailyCart,orderId,false):null;
   const meatBase=meatCart.length?mkOrder(meatCart,dailyCart.length?orderId+'-M':orderId,true):null;
   let dailyOrder=null,meatOrder=null;
+  const _act={};
+  if(dailyBase&&!inv){const k=_bnWeekKey(new Date());_act[_bnField('daily',k)]=await _bnActualMax('daily',k);}
+  if(meatBase){const k=mtState.windowId||'none';_act[_bnField('meat',k)]=await _bnActualMax('meat',k);}
   try{
     await runTransaction(db,async(txn)=>{
       // all reads first, then writes
@@ -7498,7 +7501,7 @@ async function commitBill(orderId){
         if(avail<it.qty)throw new Error(avail<=0?'"'+it.name+'" is out of stock.':'"'+it.name+'" — only '+avail+' left, bill has '+it.qty+'.');
       });
       let cd=cSnap.exists()?cSnap.data():{};const upd={};
-      const take=(series,key)=>{const f=_bnField(series,key);const n=(Number(cd[f])||0)+1;cd={...cd,[f]:n};upd[f]=n;return n;};
+      const take=(series,key)=>{const f=_bnField(series,key);const n=_bnBase(cd,f,_act[f])+1;const t=Date.now();cd={...cd,[f]:n,[f+'_t']:t};upd[f]=n;upd[f+'_t']=t;return n;};
       dailyOrder=dailyBase;meatOrder=meatBase;
       if(dailyBase&&!inv){const key=_bnWeekKey(new Date());dailyOrder={...dailyBase,billNo:take('daily',key),billSeries:'daily',billKey:key};}
       if(meatBase){const key=mtState.windowId||'none';meatOrder={...meatBase,billNo:take('meat',key),billSeries:'meat',billKey:key};}
@@ -9821,18 +9824,40 @@ function _bnField(series,key){return (series==='meat'?'m_':'d_')+String(key).rep
 function fmtBillNo(o){return (o&&o.billNo)?((o.billSeries==='meat'?'M-':'')+o.billNo):'';}
 function isMeatOnlyOrder(o){const it=(o&&o.items)||[];return !!(o&&o.meatPreorder&&it.length&&it.every(i=>i.meat));}
 let _bnBusy=false;
+// Looks at the bills that really exist in Firestore for this week / meat window, so that if the last bill
+// was deleted (from the app OR directly in Firestore) the next bill re-uses that number: no gap in the sequence.
+// Returns undefined when it can't be sure (branch admin, no permission, offline) -> the saved counter is used.
+async function _bnActualMax(series,key){
+  if(scopedHostel)return undefined;
+  try{
+    const{db,collection,query,where,getDocs}=window._fb;
+    const snap=await getDocs(query(collection(db,'orders'),where('billKey','==',String(key))));
+    let m=0;
+    snap.forEach(d=>{const x=d.data();if((x.billSeries||'daily')===series){const n=Number(x.billNo);if(n>m)m=n;}});
+    return m;
+  }catch(e){console.warn('bill number check skipped:',e);return undefined;}
+}
+// counter value to build on: trust what exists, unless another bill was issued in the last 15s (avoids a clash)
+function _bnBase(cd,f,actual){
+  const cur=Number(cd[f])||0,ts=Number(cd[f+'_t'])||0;
+  return (actual!==undefined&&actual<cur&&Date.now()-ts>15000)?actual:cur;
+}
+const _bnRecon=new Set();
 async function _bnAssign(o){
   const{db,doc,runTransaction}=window._fb;
   const meat=isMeatOnlyOrder(o);
   const key=meat?o.meatWindowId:_bnWeekKey(o.dateObj);
   const oRef=doc(db,'orders',o.firestoreId), cRef=doc(db,'settings','billCounters');
+  const fld=_bnField(meat?'meat':'daily',key);
+  let actual;
+  if(!_bnRecon.has(fld)){actual=await _bnActualMax(meat?'meat':'daily',key);_bnRecon.add(fld);}
   const n=await runTransaction(db,async(txn)=>{
     const oSnap=await txn.get(oRef), cSnap=await txn.get(cRef);
     if(!oSnap.exists())return 0;
     if(oSnap.data().billNo)return oSnap.data().billNo;
     const f=_bnField(meat?'meat':'daily',key), cd=cSnap.exists()?cSnap.data():{};
-    const next=(Number(cd[f])||0)+1;
-    txn.set(cRef,{[f]:next},{merge:true});
+    const next=_bnBase(cd,f,actual)+1;
+    txn.set(cRef,{[f]:next,[f+'_t']:Date.now()},{merge:true});
     txn.update(oRef,{billNo:next,billSeries:meat?'meat':'daily',billKey:key});
     return next;
   });
@@ -9850,6 +9875,7 @@ async function ensureBillNumbers(){
         (isMeatOnlyOrder(o)?(o.meatWindowId&&o.dateObj.getTime()>=meatCut):o.dateObj>=cut))
         .sort((x,y)=>x.dateObj-y.dateObj);
       if(!todo.length)break;
+      _bnRecon.clear();
       for(const o of todo)await _bnAssign(o);
       if(currentPage==='orders')renderOrdersTable();
       if(currentPage==='meat')renderMeatAdmin();
